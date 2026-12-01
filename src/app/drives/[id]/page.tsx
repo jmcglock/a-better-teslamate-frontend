@@ -33,6 +33,7 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
         ? Math.round(p.elevation * 3.28084)
         : p.elevation,
   }));
+  const hasRoute = drive.points.some((p) => p.lat !== null && p.lon !== null);
   const avgSpeed =
     drive.distanceKm !== null && drive.durationMin ? (drive.distanceKm / drive.durationMin) * 60 : null;
   const rangeGained =
@@ -42,13 +43,33 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-          {drive.startLabel} → {drive.endLabel}
-        </h1>
-        <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
-          {new Date(drive.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
+            {drive.startLabel} → {drive.endLabel}
+          </h1>
+          <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
+            {new Date(drive.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+          </p>
+        </div>
+        {hasRoute && (
+          <div className="flex gap-2" aria-label="Download route">
+            <a
+              href={`/api/drives/${drive.id}/gpx?format=gpx`}
+              download
+              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+            >
+              Download GPX
+            </a>
+            <a
+              href={`/api/drives/${drive.id}/gpx?format=geojson`}
+              download
+              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+            >
+              Download GeoJSON
+            </a>
+          </div>
+        )}
       </header>
 
       <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4 text-sm sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
