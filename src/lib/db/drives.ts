@@ -206,6 +206,70 @@ export async function getDriveTotals(opts: DriveListOpts = {}): Promise<DriveTot
   });
 }
 
+export type RoutePointRow = {
+  date: Date;
+  latitude: string | number | null;
+  longitude: string | number | null;
+  elevation: string | number | null;
+  speed: string | number | null;
+};
+
+export type RoutePoint = {
+  t: number; lat: number; lon: number;
+  elevation: number | null; speed: number | null;
+};
+
+export type DriveRoute = {
+  id: number; startDate: string; startLabel: string; endLabel: string;
+  carName: string; points: RoutePoint[];
+};
+
+/** Hard cap on exported track points. Long drives are thinned evenly, keeping both ends. */
+export const MAX_ROUTE_POINTS = 20_000;
+
+export function mapRoutePoint(r: RoutePointRow): RoutePoint | null {
+  const lat = num(r.latitude);
+  const lon = num(r.longitude);
+  if (lat === null || lon === null) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { t: r.date.getTime(), lat, lon, elevation: num(r.elevation), speed: num(r.speed) };
+}
+
+/** Full-resolution GPS track for export, thinned to at most MAX_ROUTE_POINTS. */
+export async function getDriveRoute(id: number): Promise<DriveRoute | null> {
+  return cached(`driveRoute:${id}`, DRIVE_TTL_MS, async () => {
+    const rows = await q<DriveRow>(`${DRIVE_SELECT} WHERE d.id = $1`, [id]);
+    if (rows.length === 0) return null;
+    const points = await q<RoutePointRow>(
+      `WITH stats AS (
+         SELECT count(*)::int AS total, min(date) AS first_date, max(date) AS last_date
+         FROM positions WHERE drive_id = $1
+       )
+       SELECT p.date, p.latitude, p.longitude, p.elevation, p.speed
+       FROM positions p
+       CROSS JOIN stats s
+       WHERE p.drive_id = $1
+         AND s.total > 0
+         AND (
+           p.date = s.first_date
+           OR p.date = s.last_date
+           OR p.id % GREATEST(1, ceil(s.total::numeric / $2)::int) = 0
+         )
+       ORDER BY p.date`,
+      [id, MAX_ROUTE_POINTS],
+    );
+    const drive = mapDriveRow(rows[0]);
+    return {
+      id: drive.id,
+      startDate: drive.startDate,
+      startLabel: drive.startLabel,
+      endLabel: drive.endLabel,
+      carName: drive.carName,
+      points: points.map(mapRoutePoint).filter((p): p is RoutePoint => p !== null),
+    };
+  });
+}
+
 export async function getDrive(id: number): Promise<DriveDetail | null> {
   return cached(`drive:${id}`, DRIVE_TTL_MS, async () => {
     const rows = await q<DriveRow>(`${DRIVE_SELECT} WHERE d.id = $1`, [id]);
