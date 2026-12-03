@@ -1,8 +1,10 @@
 import ChargePlaceSpend from "@/components/ChargePlaceSpend";
 import DataUnavailable from "@/components/DataUnavailable";
 import FilterPills from "@/components/FilterPills";
+import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
 import { chargeSpendByPlace, summarizePlaceSpend } from "@/lib/db/locations";
+import { getOdometerMilestones } from "@/lib/db/cars";
 import { historyHref } from "@/lib/db/range";
 import {
   STATS_RANGES,
@@ -45,6 +47,7 @@ export default async function StatsPage({
     if (found) car = found;
   }
 
+  const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
   const res = await safe(
     Promise.all([
       getMonthlyMileage(car.id, range),
@@ -54,10 +57,11 @@ export default async function StatsPage({
       getVampireDrain(car.id, range),
       getMonthlyChargeCost(car.id, range),
       chargeSpendByPlace(car.id, statsRangeMonths(range)),
+      getOdometerMilestones(car.id, unit),
     ]),
   );
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
-  const [mileage, efficiency, health, healthAll, drain, chargeCost, places] = res.data;
+  const [mileage, efficiency, health, healthAll, drain, chargeCost, places, milestones] = res.data;
   const settings = settingsRes.ok ? settingsRes.data : null;
   if (!settings) return <DataUnavailable service="database" detail={settingsRes.ok ? "No settings" : settingsRes.error} />;
   const newKm = newCarRatedRangeKm({
@@ -115,6 +119,7 @@ export default async function StatsPage({
         healthSummary={healthSummary}
         spendLabel={statsRangeLabel(range).toLowerCase()}
       />
+      <OdometerMilestones data={milestones} />
       <ChargePlaceSpend rollup={summarizePlaceSpend(places)} currency={currency} />
     </div>
   );
