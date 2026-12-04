@@ -34,12 +34,14 @@ export type PointRow = {
   date: Date; speed: string | number | null; battery_level: string | number | null;
   latitude: string; longitude: string;
   elevation: string | number | null; power: string | number | null;
+  outside_temp?: string | number | null;
 };
 
 export type DrivePoint = {
   t: number; speed: number | null; soc: number | null;
   lat: number | null; lon: number | null;
   elevation: number | null; power: number | null;
+  outsideTemp: number | null;
 };
 
 export type DriveDetail = DriveListItem & { points: DrivePoint[] };
@@ -143,6 +145,7 @@ export function mapDrivePoint(r: PointRow): DrivePoint {
     lon: num(r.longitude),
     elevation: num(r.elevation),
     power: num(r.power),
+    outsideTemp: num(r.outside_temp),
   };
 }
 
@@ -279,7 +282,7 @@ export async function getDrive(id: number): Promise<DriveDetail | null> {
          SELECT count(*)::int AS total, min(date) AS first_date, max(date) AS last_date
          FROM positions WHERE drive_id = $1
        )
-       SELECT p.date, p.speed, p.battery_level, p.latitude, p.longitude, p.elevation, p.power
+       SELECT p.date, p.speed, p.battery_level, p.latitude, p.longitude, p.elevation, p.power, p.outside_temp
        FROM positions p
        CROSS JOIN stats s
        WHERE p.drive_id = $1
@@ -294,4 +297,87 @@ export async function getDrive(id: number): Promise<DriveDetail | null> {
     );
     return { ...mapDriveRow(rows[0]), points: points.map(mapDrivePoint) };
   });
+}
+
+export type CompareMetricKind = "distance" | "duration" | "efficiency" | "speed" | "elevation" | "temp";
+
+export type CompareMetric = {
+  key: string;
+  label: string;
+  kind: CompareMetricKind;
+  a: number | null;
+  b: number | null;
+  /** b − a, null when either side is missing */
+  delta: number | null;
+};
+
+/** Elapsed-minute overlay row; each row carries one drive's sample, the other side is left undefined. */
+export type OverlayRow = { m: number; a?: number | null; b?: number | null };
+
+export type DriveComparison = { a: DriveDetail; b: DriveDetail };
+
+/** Positive integer drive id from a query param, else null. */
+export function parseDriveId(raw: string | string[] | undefined): number | null {
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  if (v === undefined || !/^\d+$/.test(v)) return null;
+  const n = Number(v);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+export function driveAvgSpeedKmh(d: Pick<DriveListItem, "distanceKm" | "durationMin">): number | null {
+  if (d.distanceKm === null || !d.durationMin || d.durationMin <= 0) return null;
+  return (d.distanceKm / d.durationMin) * 60;
+}
+
+export function compareDriveMetrics(a: DriveListItem, b: DriveListItem): CompareMetric[] {
+  const rows: [string, string, CompareMetricKind, (d: DriveListItem) => number | null][] = [
+    ["distance", "Distance", "distance", (d) => d.distanceKm],
+    ["duration", "Duration", "duration", (d) => d.durationMin],
+    ["efficiency", "Efficiency", "efficiency", (d) => d.efficiencyWhPerKm],
+    ["rangeUsed", "Rated range used", "distance", (d) => d.rangeUsedKm],
+    ["avgSpeed", "Avg speed", "speed", driveAvgSpeedKmh],
+    ["maxSpeed", "Max speed", "speed", (d) => d.speedMaxKmh],
+    ["ascent", "Ascent", "elevation", (d) => d.ascentM],
+    ["descent", "Descent", "elevation", (d) => d.descentM],
+    ["outsideTemp", "Outside temp", "temp", (d) => d.outsideTempAvgC],
+    ["cabinTemp", "Cabin temp", "temp", (d) => d.insideTempAvgC],
+  ];
+  return rows.map(([key, label, kind, pick]) => {
+    const va = pick(a);
+    const vb = pick(b);
+    return { key, label, kind, a: va, b: vb, delta: va === null || vb === null ? null : vb - va };
+  });
+}
+
+/**
+ * Merge two drives' samples onto a shared elapsed-minutes axis so their curves overlay.
+ * `pick` converts each point to the plotted value (unit conversion happens there).
+ */
+export function overlaySeries(
+  a: readonly DrivePoint[],
+  b: readonly DrivePoint[],
+  pick: (p: DrivePoint) => number | null,
+): OverlayRow[] {
+  const rows: OverlayRow[] = [];
+  const add = (points: readonly DrivePoint[], side: "a" | "b") => {
+    if (points.length === 0) return;
+    const t0 = points[0].t;
+    for (const p of points) {
+      const v = pick(p);
+      if (v === null) continue;
+      rows.push({ m: Math.round(((p.t - t0) / 60_000) * 100) / 100, [side]: v });
+    }
+  };
+  add(a, "a");
+  add(b, "b");
+  return rows.sort((x, y) => x.m - y.m);
+}
+
+export function hasOverlayData(rows: readonly OverlayRow[]): boolean {
+  return rows.some((r) => r.a != null || r.b != null);
+}
+
+export async function getDriveComparison(idA: number, idB: number): Promise<DriveComparison | null> {
+  const [a, b] = await Promise.all([getDrive(idA), getDrive(idB)]);
+  return a && b ? { a, b } : null;
 }

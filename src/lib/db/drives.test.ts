@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { formatDistance } from "@/lib/format";
 import {
+  compareDriveMetrics,
+  driveAvgSpeedKmh,
   driveEfficiencyWhPerKm,
+  hasOverlayData,
+  overlaySeries,
+  parseDriveId,
   drivesMatchingFilter,
   mapDrivePoint,
   mapDriveRow,
@@ -177,5 +182,82 @@ describe("mapDrivePoint", () => {
     expect(p.soc).toBe(64);
     expect(p.elevation).toBeNull();
     expect(p.power).toBe(-12);
+  });
+});
+
+describe("mapDrivePoint outside temp", () => {
+  it("maps outside_temp when present, null when absent", () => {
+    const base = {
+      date: new Date("2026-07-01T08:10:00Z"), speed: 50, battery_level: 60,
+      latitude: "1", longitude: "2", elevation: null, power: null,
+    };
+    expect(mapDrivePoint({ ...base, outside_temp: "12.5" }).outsideTemp).toBe(12.5);
+    expect(mapDrivePoint(base).outsideTemp).toBeNull();
+  });
+});
+
+describe("parseDriveId", () => {
+  it("accepts positive integers only", () => {
+    expect(parseDriveId("42")).toBe(42);
+    expect(parseDriveId(["7", "8"])).toBe(7);
+    expect(parseDriveId(undefined)).toBeNull();
+    expect(parseDriveId("0")).toBeNull();
+    expect(parseDriveId("-3")).toBeNull();
+    expect(parseDriveId("1.5")).toBeNull();
+    expect(parseDriveId("abc")).toBeNull();
+    expect(parseDriveId("99999999999999999999")).toBeNull();
+  });
+});
+
+describe("driveAvgSpeedKmh", () => {
+  it("computes km/h and guards zero duration", () => {
+    expect(driveAvgSpeedKmh({ distanceKm: 30, durationMin: 20 })).toBeCloseTo(90);
+    expect(driveAvgSpeedKmh({ distanceKm: 30, durationMin: 0 })).toBeNull();
+    expect(driveAvgSpeedKmh({ distanceKm: null, durationMin: 20 })).toBeNull();
+  });
+});
+
+describe("compareDriveMetrics", () => {
+  it("returns side values and b − a deltas", () => {
+    const a = mapDriveRow(baseRow);
+    const b = mapDriveRow({ ...baseRow, id: 10, distance: 31.7, outside_temp_avg: "12.5", ascent: null });
+    const metrics = compareDriveMetrics(a, b);
+    const byKey = Object.fromEntries(metrics.map((m) => [m.key, m]));
+    expect(byKey.distance.a).toBeCloseTo(21.7);
+    expect(byKey.distance.delta).toBeCloseTo(10);
+    expect(byKey.outsideTemp.delta).toBeCloseTo(-5);
+    expect(byKey.ascent.b).toBeNull();
+    expect(byKey.ascent.delta).toBeNull();
+    expect(byKey.efficiency.delta).toBeLessThan(0);
+    expect(metrics.map((m) => m.key)).toContain("cabinTemp");
+  });
+});
+
+describe("overlaySeries", () => {
+  const pt = (t: number, speed: number | null) => ({
+    t, speed, soc: null, lat: null, lon: null, elevation: null, power: null, outsideTemp: null,
+  });
+  const t0 = Date.parse("2026-07-01T08:00:00Z");
+  const t1 = Date.parse("2026-08-01T17:00:00Z");
+
+  it("aligns both drives to elapsed minutes from their own start", () => {
+    const rows = overlaySeries(
+      [pt(t0, 10), pt(t0 + 60_000, 20), pt(t0 + 120_000, null)],
+      [pt(t1, 30), pt(t1 + 30_000, 40)],
+      (p) => p.speed,
+    );
+    expect(rows).toEqual([
+      { m: 0, a: 10 },
+      { m: 0, b: 30 },
+      { m: 0.5, b: 40 },
+      { m: 1, a: 20 },
+    ]);
+    expect(hasOverlayData(rows)).toBe(true);
+  });
+
+  it("handles empty drives", () => {
+    const rows = overlaySeries([], [pt(t1, null)], (p) => p.speed);
+    expect(rows).toEqual([]);
+    expect(hasOverlayData(rows)).toBe(false);
   });
 });
