@@ -59,6 +59,12 @@ export default async function DrivesPage({
           >
             Export all
           </a>
+          <Link
+            href="/drives/compare"
+            className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+          >
+            Compare
+          </Link>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import DataUnavailable from "@/components/DataUnavailable";
 import RouteMap from "@/components/LazyRouteMap";
@@ -52,24 +53,32 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
             {new Date(drive.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           </p>
         </div>
-        {hasRoute && (
-          <div className="flex gap-2" aria-label="Download route">
-            <a
-              href={`/api/drives/${drive.id}/gpx?format=gpx`}
-              download
-              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
-            >
-              Download GPX
-            </a>
-            <a
-              href={`/api/drives/${drive.id}/gpx?format=geojson`}
-              download
-              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
-            >
-              Download GeoJSON
-            </a>
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/drives/compare?a=${drive.id}`}
+            className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+          >
+            Compare
+          </Link>
+          {hasRoute && (
+            <div className="flex gap-2" aria-label="Download route">
+              <a
+                href={`/api/drives/${drive.id}/gpx?format=gpx`}
+                download
+                className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+              >
+                Download GPX
+              </a>
+              <a
+                href={`/api/drives/${drive.id}/gpx?format=geojson`}
+                download
+                className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+              >
+                Download GeoJSON
+              </a>
+            </div>
+          )}
+        </div>
       </header>
 
       <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4 text-sm sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
