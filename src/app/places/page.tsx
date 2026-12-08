@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { listGeofences, topChargePlaces, topDrivePlaces } from "@/lib/db/locations";
 import { getSettings } from "@/lib/db/settings";
@@ -17,14 +18,11 @@ export default async function PlacesPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-          Places
-        </h1>
-        <p className="mt-1 text-sm text-ink-2">
-          Charge locations, frequent drive endpoints, and configured geofences.
-        </p>
-      </div>
+      <PageHeader
+        title="Places"
+        subtitle="Charge locations, frequent drive endpoints, and configured geofences."
+        className=""
+      />
 
       <section>
         <h2 className="mb-3 text-sm font-medium uppercase tracking-[0.14em] text-ink-2">

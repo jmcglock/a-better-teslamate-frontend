@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { buildEnergyBudget } from "@/lib/energyBudget";
 import { getEnergyChargeMonths, getEnergyDriveMonths } from "@/lib/db/energyBudget";
@@ -42,11 +43,7 @@ export default async function EnergyPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Energy budget</h1>
-          <p className="mt-1 text-sm text-ink-2">Where your charging energy goes: wall, pack, driving, losses, and unaccounted.</p>
-        </div>
+      <PageHeader title="Energy budget" subtitle="Where your charging energy goes: wall, pack, driving, losses, and unaccounted.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -61,7 +58,7 @@ export default async function EnergyPage({
             hrefFor={(key) => historyHref("/energy", { car: cars.length > 1 ? car.id : null, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState title="No charging sessions" detail="Plug in and TeslaMate will record sessions here." icon="⚡" />

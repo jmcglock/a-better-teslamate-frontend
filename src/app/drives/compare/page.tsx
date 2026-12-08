@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import { DriveCompareCharts, type CompareSeries } from "@/components/charts/DriveCharts";
@@ -158,10 +159,11 @@ export default async function CompareDrivesPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Compare drives</h1>
-        <Link href="/drives" className="text-sm text-ink-2 hover:text-ink">← All drives</Link>
-      </div>
+      <PageHeader
+        title="Compare drives"
+        titleAction={<Link href="/drives" className="text-sm text-ink-2 hover:text-ink">← All drives</Link>}
+        className=""
+      />
 
       <form method="get" action="/drives/compare" className="grid gap-3 rounded-2xl border border-line bg-panel p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="block text-xs text-ink-2">

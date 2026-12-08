@@ -3,6 +3,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import ExportCsvLink from "@/components/ExportCsvLink";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
 import { getChargeTotals, listCharges, listTopChargeLocations } from "@/lib/db/charges";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -53,11 +54,14 @@ export default async function ChargesPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charges</h1>
-          <ExportCsvLink path="/api/charges/export" car={carId} range={range} />
-        </div>
+      <PageHeader
+        title="Charges"
+        titleAction={
+          <>
+            <ExportCsvLink path="/api/charges/export" car={carId} range={range} />
+          </>
+        }
+      >
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -72,7 +76,7 @@ export default async function ChargesPage({
             hrefFor={(key) => historyHref("/charges", { car: carId, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
       {charges.length > 0 || info.pastEnd ? (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-2xl border border-line bg-panel px-4 py-3">

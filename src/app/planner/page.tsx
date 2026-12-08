@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { getBatteryHealth, getEfficiencyByTemp, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
@@ -63,12 +64,10 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Trip range planner</h1>
-        <p className="mt-1 text-sm text-ink-2">
-          Predict arrival charge from {car.name}&apos;s own efficiency at the trip temperature ({series.driveCount} logged drives).
-        </p>
-      </div>
+      <PageHeader
+        title="Trip range planner"
+        subtitle={`Predict arrival charge from ${car.name}'s own efficiency at the trip temperature (${series.driveCount} logged drives).`}
+      />
 
       {series.points.length === 0 ? (
         <EmptyState title="No data yet" detail="No drives with temperature data yet, so there is nothing to base a prediction on." />

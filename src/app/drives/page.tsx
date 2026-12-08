@@ -3,6 +3,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import ExportCsvLink from "@/components/ExportCsvLink";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
 import { getDriveTotals, listDrives } from "@/lib/db/drives";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -49,23 +50,26 @@ export default async function DrivesPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Drives</h1>
-          <ExportCsvLink path="/api/drives/export" car={carId} range={range} />
-          <a
-            href={historyHref("/api/export/all", { car: carId, range })}
-            className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
-          >
-            Export all
-          </a>
-          <Link
-            href="/drives/compare"
-            className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
-          >
-            Compare
-          </Link>
-        </div>
+      <PageHeader
+        title="Drives"
+        titleAction={
+          <>
+            <ExportCsvLink path="/api/drives/export" car={carId} range={range} />
+            <a
+              href={historyHref("/api/export/all", { car: carId, range })}
+              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+            >
+              Export all
+            </a>
+            <Link
+              href="/drives/compare"
+              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+            >
+              Compare
+            </Link>
+          </>
+        }
+      >
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -80,7 +84,7 @@ export default async function DrivesPage({
             hrefFor={(key) => historyHref("/drives", { car: carId, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
       <section aria-label="Drive totals" className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-line bg-panel px-4 py-3 sm:grid-cols-3">
         <div>
           <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Drives</p>

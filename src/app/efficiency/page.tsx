@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import EfficiencyTempChart from "@/components/charts/EfficiencyTempChart";
 import { listCarIdentities } from "@/lib/db/stats";
 import { getEfficiencyByTemp } from "@/lib/db/stats";
@@ -29,15 +30,14 @@ export default async function EfficiencyPage({ searchParams }: { searchParams: P
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Efficiency vs temperature</h1>
+      <PageHeader title="Efficiency vs temperature">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills options={cars.map((c) => ({ key: String(c.id), label: c.name }))} active={String(car.id)} hrefFor={(id) => historyHref("/efficiency", { car: Number(id), range })} />
           )}
           <FilterPills options={STATS_RANGES} active={range} hrefFor={(key) => historyHref("/efficiency", { car: carForLinks, range: key })} />
         </div>
-      </div>
+      </PageHeader>
       {cars.length === 1 && <p className="mb-3 text-sm text-ink-2">{car.name} · {statsRangeLabel(range)}</p>}
       {series.points.length === 0 ? <EmptyState title="No data yet" detail="No drives with temperature data in this range." /> : (
         <>

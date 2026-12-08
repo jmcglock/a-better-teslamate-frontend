@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import { listUpdates } from "@/lib/db/updates";
@@ -20,10 +21,7 @@ export default async function UpdatesPage({
 
   return (
     <div>
-      <h1 className="mb-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-        Updates
-      </h1>
-      <p className="mb-4 text-sm text-ink-2">Software install history logged by TeslaMate.</p>
+      <PageHeader title="Updates" subtitle="Software install history logged by TeslaMate." />
       {items.length === 0 ? (
         <EmptyState title="No software updates" detail="Install history from TeslaMate will show up here." icon="↑" />
       ) : (

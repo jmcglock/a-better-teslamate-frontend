@@ -33,7 +33,7 @@ export default async function ChargePage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-xl font-semibold">Charge at {charge.location}</h1>
+        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charge at {charge.location}</h1>
         <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
           {new Date(charge.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           {charge.chargeKind ? ` · ${charge.chargeKind}` : ""}

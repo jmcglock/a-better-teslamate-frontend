@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { getUpdateImpact } from "@/lib/db/updateImpact";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -52,12 +53,7 @@ export default async function UpdateImpactPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Update impact</h1>
-          <p className="mt-1 text-sm text-ink-2">Before/after comparison of efficiency, range, and DC speed per software version.</p>
-        </div>
-      </div>
+      <PageHeader title="Update impact" subtitle="Before/after comparison of efficiency, range, and DC speed per software version." />
 
       {impacts.length === 0 ? (
         <EmptyState title="No software updates" detail="Install history from TeslaMate will show up here." icon="↑" />

@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { getChargingPerformanceInsights } from "@/lib/db/chargingPerformance";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -44,11 +45,7 @@ export default async function ChargeLabPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charging performance lab</h1>
-          <p className="mt-1 text-sm text-ink-2">DC taper, time-to-80%, site scorecard, and charging losses.</p>
-        </div>
+      <PageHeader title="Charging performance lab" subtitle="DC taper, time-to-80%, site scorecard, and charging losses.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -63,7 +60,7 @@ export default async function ChargeLabPage({
             hrefFor={(key) => historyHref("/charge-lab", { car: cars.length > 1 ? car.id : null, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState title="No charging sessions" detail="Plug in and TeslaMate will record sessions here." icon="⚡" />

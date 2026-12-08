@@ -2,6 +2,7 @@ import BarPanel from "@/components/charts/BarPanel";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { getBatteryStress } from "@/lib/db/batteryStress";
 import { historyHref, selectCar } from "@/lib/db/range";
 import { safe } from "@/lib/db/pool";
@@ -70,15 +71,7 @@ export default async function StressPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Battery stress
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Time-weighted SoC exposure, daily depth of discharge, and where charging stops.
-          </p>
-        </div>
+      <PageHeader title="Battery stress" subtitle="Time-weighted SoC exposure, daily depth of discharge, and where charging stops.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -95,7 +88,7 @@ export default async function StressPage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState

@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { getCostInsights } from "@/lib/db/costs";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -56,15 +57,7 @@ export default async function CostsPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Charging costs
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Cost per distance, cost coverage, and where your charging money goes.
-          </p>
-        </div>
+      <PageHeader title="Charging costs" subtitle="Cost per distance, cost coverage, and where your charging money goes.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -79,7 +72,7 @@ export default async function CostsPage({
             hrefFor={(key) => historyHref("/costs", { defaultRange: "12m", car: cars.length > 1 ? car.id : null, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState

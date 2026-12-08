@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { getUsageInsights } from "@/lib/db/usage";
 import {
@@ -66,15 +67,7 @@ export default async function UsagePage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Usage &amp; sleep
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Where the car spends its time, how often it wakes, and how long it sleeps.
-          </p>
-        </div>
+      <PageHeader title="Usage & sleep" subtitle="Where the car spends its time, how often it wakes, and how long it sleeps.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -93,7 +86,7 @@ export default async function UsagePage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {insights.totalHours <= 0 ? (
         <EmptyState

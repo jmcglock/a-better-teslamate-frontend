@@ -2,6 +2,7 @@ import BatteryHealthChart from "@/components/charts/BatteryHealthChart";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { DEFAULT_FORECAST_TARGET, FORECAST_TARGETS, parseForecastTarget, type BatteryForecast } from "@/lib/batteryForecast";
 import { batteryForecastFor, getBatteryHealth, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
@@ -48,8 +49,7 @@ export default async function BatteryPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Battery health</h1>
+      <PageHeader title="Battery health">
         {cars.length > 1 && (
           <FilterPills
             options={cars.map((c) => ({ key: String(c.id), label: c.name }))}
@@ -57,7 +57,7 @@ export default async function BatteryPage({
             hrefFor={(id) => forecastHref(Number(id), targetPct)}
           />
         )}
-      </div>
+      </PageHeader>
       {cars.length === 1 && <p className="mb-3 text-sm text-ink-2">{car.name}</p>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

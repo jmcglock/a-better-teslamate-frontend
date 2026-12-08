@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { calendarLevel, calendarWeeks, parseCalendarMetric, CALENDAR_METRICS } from "@/lib/calendar";
 import { getChargeDays, getDriveDays, statsRangeMonths } from "@/lib/db/stats";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -76,10 +77,7 @@ export default async function CalendarPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-          {metric === "drives" ? "Drive calendar" : "Charging calendar"}
-        </h1>
+      <PageHeader title={metric === "drives" ? "Drive calendar" : "Charging calendar"}>
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -105,7 +103,7 @@ export default async function CalendarPage({
             hrefFor={(key) => historyHref("/calendar", { defaultRange: "12m", car: carForLinks, range: key, metric: metricForLinks })}
           />
         </div>
-      </div>
+      </PageHeader>
       {cars.length === 1 && (
         <p className="mb-3 text-sm text-ink-2">
           {car.name} · {statsRangeLabel(range)} · {totalSessions}{" "}

@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { getRecurringRoutes } from "@/lib/db/recurringRoutes";
 import { listCarIdentities } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
@@ -112,15 +113,7 @@ export default async function RecurringRoutesPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Recurring routes
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Repeated start/end pairs, commute candidates, and drives that break the pattern.
-          </p>
-        </div>
+      <PageHeader title="Recurring routes" subtitle="Repeated start/end pairs, commute candidates, and drives that break the pattern.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -137,7 +130,7 @@ export default async function RecurringRoutesPage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {routes.summary.routes === 0 ? (
         <EmptyState
