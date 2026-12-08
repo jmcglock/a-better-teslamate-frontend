@@ -66,5 +66,5 @@ export default function RouteMap({ points }: { points: { lat: number | null; lon
     if (m && m.getLayer("route")) m.setPaintProperty("route", "line-color", c.blue);
   }, [c.blue]);
 
-  return <div ref={el} className="h-72 w-full overflow-hidden rounded-lg border border-line" />;
+  return <div ref={el} className="h-72 w-full overflow-hidden rounded-2xl border border-line" />;
 }

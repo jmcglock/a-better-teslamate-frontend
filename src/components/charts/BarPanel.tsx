@@ -26,7 +26,7 @@ export default function BarPanel({
     return `${prefix}${numStr}${suffix}`;
   });
   return (
-    <figure className="rounded-lg border border-line bg-panel p-4">
+    <figure className="rounded-2xl border border-line bg-panel p-4">
       <figcaption className="mb-2 text-sm font-medium">
         {title} <span className="text-xs text-ink-2">({unit})</span>
       </figcaption>

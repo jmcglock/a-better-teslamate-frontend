@@ -55,7 +55,7 @@ function OverlayPanel({
 }: { series: CompareSeries; labelA: string; labelB: string; syncId: string }) {
   const fmt = (v: number) => `${v.toFixed(series.digits ?? 0)} ${series.unit}`;
   return (
-    <figure className="rounded-lg border border-line bg-panel p-4">
+    <figure className="rounded-2xl border border-line bg-panel p-4">
       <figcaption className="mb-2 text-sm font-medium">
         {series.title} <span className="text-xs text-ink-2">({series.unit})</span>
       </figcaption>

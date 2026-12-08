@@ -79,7 +79,7 @@ export default async function BatteryPage({
         } : null}
       />
 
-      <section className="mt-6 rounded-lg border border-line bg-panel p-4">
+      <section className="mt-6 rounded-2xl border border-line bg-panel p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-[family-name:var(--font-cond)] text-lg font-semibold tracking-tight">Capacity forecast</h2>
           <FilterPills
@@ -94,7 +94,7 @@ export default async function BatteryPage({
       {cars.length > 1 && (
         <div className="mt-6">
           <h2 className="mb-2 font-[family-name:var(--font-cond)] text-lg font-semibold tracking-tight">All cars</h2>
-          <div className="overflow-x-auto rounded-lg border border-line">
+          <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full text-sm">
               <thead className="bg-panel-2 text-ink-2">
                 <tr>
@@ -199,7 +199,7 @@ function ForecastStat({ label, value }: { label: string; value: string }) {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-panel p-4">
+    <div className="rounded-2xl border border-line bg-panel p-4">
       <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">{label}</p>
       <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold">{value}</p>
       {sub ? <p className="mt-0.5 text-xs text-ink-2">{sub}</p> : null}

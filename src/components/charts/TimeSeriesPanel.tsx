@@ -21,7 +21,7 @@ export default function TimeSeriesPanel({
   const fmt = formatValue ?? ((v: number) => `${Math.round(v)} ${unit}`);
   const tick = formatTick ?? fmtTime;
   return (
-    <figure className="rounded-lg border border-line bg-panel p-4">
+    <figure className="rounded-2xl border border-line bg-panel p-4">
       <figcaption className="mb-2 text-sm font-medium">
         {title} <span className="text-xs text-ink-2">({unit})</span>
       </figcaption>

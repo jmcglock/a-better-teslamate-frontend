@@ -67,7 +67,7 @@ export default async function CompareDrivesPage({
     if (!options.some((o) => o.id === d.id)) options.unshift(d);
   }
 
-  const selectClass = "w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm";
+  const selectClass = "w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none";
 
   let body: React.ReactNode;
   if (idA === null || idB === null) {
