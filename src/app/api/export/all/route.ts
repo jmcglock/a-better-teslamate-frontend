@@ -1,3 +1,4 @@
+import { unavailable } from "@/lib/apiResponse";
 import { listCharges } from "@/lib/db/charges";
 import { listDrives } from "@/lib/db/drives";
 import { safe } from "@/lib/db/pool";
@@ -17,11 +18,4 @@ export async function GET(req: Request) {
   }));
   if (!exported.ok) return unavailable(exported.error);
   return exported.data;
-}
-
-function unavailable(error: string) {
-  return Response.json(
-    { error },
-    { status: 503, headers: { "Cache-Control": "no-store" } },
-  );
 }
