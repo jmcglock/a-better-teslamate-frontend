@@ -49,7 +49,7 @@ export default function TimeSeriesPanel({
             dot={false}
             connectNulls
             isAnimationActive={false}
-            style={{ transition: "stroke 0.35s ease" }}
+            style={{ transition: "stroke var(--dur) ease" }}
           />
         </LineChart>
       </ResponsiveContainer>

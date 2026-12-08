@@ -169,7 +169,7 @@ export default async function UsagePage({
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]">
                       <div
-                        className="h-full rounded-full"
+                        className="progress-fill"
                         style={{ width: `${Math.max(0, Math.min(100, entry.pct))}%`, background: meta.color }}
                       />
                     </div>
