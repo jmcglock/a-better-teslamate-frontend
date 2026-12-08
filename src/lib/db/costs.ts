@@ -144,7 +144,3 @@ export async function getCostInsights(
   ]);
   return buildCostInsights(chargeMonths, driveMonths, places);
 }
-
-/** Alias kept for callers that prefer a "load" verb. */
-export const loadCostInsights = getCostInsights;
-export const fetchCostInsights = getCostInsights;

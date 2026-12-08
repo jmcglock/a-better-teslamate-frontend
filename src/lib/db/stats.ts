@@ -333,16 +333,6 @@ export async function listCarIdentities(): Promise<CarIdentity[]> {
   });
 }
 
-export async function getCarIdentity(carId: number): Promise<CarIdentity | null> {
-  const cars = await listCarIdentities();
-  return cars.find((c) => c.id === carId) ?? null;
-}
-
-export async function getPrimaryCarIdentity(): Promise<CarIdentity | null> {
-  const cars = await listCarIdentities();
-  return cars[0] ?? null;
-}
-
 export type BatteryHealthSummary = {
   currentKm: number | null;
   /** Observed peak full-pack range in TeslaMate history */

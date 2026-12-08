@@ -191,7 +191,3 @@ export async function getBatteryStress(
     return buildBatteryStress({ samples, daily, endSocs, energyThroughputKwh, packKwh });
   });
 }
-
-/** Aliases kept for callers that prefer a "load" verb. */
-export const loadBatteryStress = getBatteryStress;
-export const fetchBatteryStress = getBatteryStress;
