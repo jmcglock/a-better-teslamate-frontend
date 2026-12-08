@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cacheClear, cacheGet, cacheSet, cached } from "@/lib/cache";
+import { cacheClear, cached } from "@/lib/cache";
 
 afterEach(() => cacheClear());
 
@@ -20,8 +20,8 @@ describe("cache", () => {
   });
 
   it("expires", async () => {
-    cacheSet("x", "old", -1);
-    expect(cacheGet("x")).toBeUndefined();
+    await cached("x", -1, async () => "old");
+    expect(await cached("x", 60_000, async () => "new")).toBe("new");
   });
 
   it("joins in-flight calls", async () => {
