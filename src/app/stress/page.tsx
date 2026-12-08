@@ -17,7 +17,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const fmtPct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
+const fmtPct = (v: number | null) => (v === null ? "–" : `${v.toFixed(1)}%`);
 
 export default async function StressPage({
   searchParams,
@@ -121,7 +121,7 @@ export default async function StressPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Equivalent cycles</div>
               <div className="text-lg font-semibold">
-                {stress.equivalentCycles === null ? "—" : stress.equivalentCycles.toFixed(2)}
+                {stress.equivalentCycles === null ? "–" : stress.equivalentCycles.toFixed(2)}
               </div>
               <div className="text-xs text-ink-2">
                 {stress.energyThroughputKwh.toFixed(0)} kWh charged

@@ -75,17 +75,17 @@ export default async function EnergyPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Pack added</div>
               <div className="text-lg font-semibold">{formatEnergy(insights.summary.packKwh)}</div>
-              <div className="text-xs text-ink-2">{insights.summary.chargingLossPct === null ? "—" : `${insights.summary.chargingLossPct}%`} charging loss</div>
+              <div className="text-xs text-ink-2">{insights.summary.chargingLossPct === null ? "–" : `${insights.summary.chargingLossPct}%`} charging loss</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Driving energy</div>
-              <div className="text-lg font-semibold">{insights.summary.drivingKwh === null ? "—" : formatEnergy(insights.summary.drivingKwh)}</div>
+              <div className="text-lg font-semibold">{insights.summary.drivingKwh === null ? "–" : formatEnergy(insights.summary.drivingKwh)}</div>
               <div className="text-xs text-ink-2">rated-range based</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Cost / useful kWh</div>
               <div className="text-lg font-semibold">
-                {insights.summary.costPerUsefulKwh === null ? "—" : formatCost(insights.summary.costPerUsefulKwh, currency)}
+                {insights.summary.costPerUsefulKwh === null ? "–" : formatCost(insights.summary.costPerUsefulKwh, currency)}
               </div>
               <div className="text-xs text-ink-2">total {formatCost(insights.summary.cost, currency)}</div>
             </div>
@@ -104,8 +104,8 @@ export default async function EnergyPage({
                   <span className="font-medium">{m.label}</span>
                   <span>wall {formatEnergy(m.wallKwh)}</span>
                   <span>pack {formatEnergy(m.packKwh)}</span>
-                  <span>drive {m.drivingKwh === null ? "—" : formatEnergy(m.drivingKwh)}</span>
-                  <span className="text-ink-2">unaccounted {m.unaccountedKwh === null ? "—" : formatEnergy(m.unaccountedKwh)}</span>
+                  <span>drive {m.drivingKwh === null ? "–" : formatEnergy(m.drivingKwh)}</span>
+                  <span className="text-ink-2">unaccounted {m.unaccountedKwh === null ? "–" : formatEnergy(m.unaccountedKwh)}</span>
                 </li>
               ))}
             </ul>

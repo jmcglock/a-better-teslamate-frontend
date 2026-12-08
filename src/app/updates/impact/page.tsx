@@ -29,7 +29,7 @@ function metricMeta(key: ShownMetric, unit: LengthUnit): { label: string; scale:
 }
 
 function metricText(value: number | null, scale: number, digits: number): string {
-  return value === null ? "—" : (value * scale).toFixed(digits);
+  return value === null ? "–" : (value * scale).toFixed(digits);
 }
 
 export default async function UpdateImpactPage({
@@ -90,7 +90,7 @@ export default async function UpdateImpactPage({
                           <td className="px-2 py-1 font-medium">{label}</td>
                           <td className="px-2 py-1 text-right">{metricText(m.before, scale, digits)}</td>
                           <td className="px-2 py-1 text-right">{metricText(m.after, scale, digits)}</td>
-                          <td className="px-2 py-1 text-right">{delta === null ? "—" : `${delta > 0 ? "+" : ""}${delta.toFixed(digits)}`}</td>
+                          <td className="px-2 py-1 text-right">{delta === null ? "–" : `${delta > 0 ? "+" : ""}${delta.toFixed(digits)}`}</td>
                           <td className="px-2 py-1 text-right text-ink-2">{m.beforeSamples}/{m.afterSamples}</td>
                         </tr>
                       );

@@ -105,14 +105,14 @@ export default async function CostsPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
               <div className="text-lg font-semibold">
-                {insights.summary.avgCostPerKwh === null ? "—" : formatCost(insights.summary.avgCostPerKwh, currency)}
+                {insights.summary.avgCostPerKwh === null ? "–" : formatCost(insights.summary.avgCostPerKwh, currency)}
               </div>
               <div className="text-xs text-ink-2">priced energy only</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Cost / 100 {unit}</div>
               <div className="text-lg font-semibold">
-                {costPer100Summary === null ? "—" : formatCost(costPer100Summary, currency)}
+                {costPer100Summary === null ? "–" : formatCost(costPer100Summary, currency)}
               </div>
               <div className="text-xs text-ink-2">{formatDistance(insights.summary.distanceKm, unit, 0)} driven</div>
             </div>
@@ -163,7 +163,7 @@ export default async function CostsPage({
                   <span>{formatEnergy(place.energyKwh)}</span>
                   <span>{formatCost(place.cost, currency)}</span>
                   <span className="text-ink-2">
-                    {place.avgCostPerKwh === null ? "—" : `${formatCost(place.avgCostPerKwh, currency)}/kWh`}
+                    {place.avgCostPerKwh === null ? "–" : `${formatCost(place.avgCostPerKwh, currency)}/kWh`}
                   </span>
                 </li>
               ))}

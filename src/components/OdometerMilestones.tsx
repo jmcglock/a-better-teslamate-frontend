@@ -21,7 +21,7 @@ export default function OdometerMilestones({ data }: { data: Milestones }) {
           <div className="rounded-2xl border border-line bg-panel p-5">
             <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Next · {fmtDist(next.distance, unit)}</p>
             <p className="mt-2 font-[family-name:var(--font-cond)] text-3xl font-semibold tracking-tight">
-              {next.eta ? fmtDate(next.eta) : "—"}
+              {next.eta ? fmtDate(next.eta) : "–"}
             </p>
             <p className="mt-1 text-xs text-ink-2">
               {fmtDist(next.remaining, unit)} to go

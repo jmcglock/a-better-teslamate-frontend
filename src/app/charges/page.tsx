@@ -90,7 +90,7 @@ export default async function ChargesPage({
           <div className="rounded-2xl border border-line bg-panel px-4 py-3">
             <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
             <div className="text-lg font-semibold">
-              {summary.avgCostPerKwh === null ? "—" : formatCost(summary.avgCostPerKwh, currency)}
+              {summary.avgCostPerKwh === null ? "–" : formatCost(summary.avgCostPerKwh, currency)}
             </div>
           </div>
         </div>

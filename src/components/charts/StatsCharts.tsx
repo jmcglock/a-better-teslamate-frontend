@@ -49,7 +49,7 @@ export default function StatsCharts({
               ? "of new EPA rated range"
               : healthSummary.baseline === "peak"
                 ? "of peak observed (new baseline unknown)"
-                : "—"}
+                : "–"}
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-panel p-5">

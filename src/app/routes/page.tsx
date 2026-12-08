@@ -174,7 +174,7 @@ export default async function RecurringRoutesPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Cost basis</div>
               <div className="text-lg font-semibold">
-                {routes.costRate === null ? "—" : formatCost(routes.costRate, currency)}
+                {routes.costRate === null ? "–" : formatCost(routes.costRate, currency)}
               </div>
               <div className="text-xs text-ink-2">
                 {routes.costRate === null ? "no priced charging" : "avg charging rate / kWh"}
@@ -216,7 +216,7 @@ export default async function RecurringRoutesPage({
                   <div>
                     <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg cost / drive</dt>
                     <dd className="font-medium">
-                      {route.avgCost === null ? "—" : formatCost(route.avgCost, currency)}
+                      {route.avgCost === null ? "–" : formatCost(route.avgCost, currency)}
                     </dd>
                   </div>
                 </dl>

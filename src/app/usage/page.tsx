@@ -130,14 +130,14 @@ export default async function UsagePage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Wakeups / day</div>
               <div className="text-lg font-semibold">
-                {insights.wakeupsPerDay === null ? "—" : insights.wakeupsPerDay.toFixed(2)}
+                {insights.wakeupsPerDay === null ? "–" : insights.wakeupsPerDay.toFixed(2)}
               </div>
               <div className="text-xs text-ink-2">{insights.wakeups} wakeups total</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Longest sleep</div>
               <div className="text-lg font-semibold">
-                {insights.longestSleepHours === null ? "—" : hoursLabel(insights.longestSleepHours)}
+                {insights.longestSleepHours === null ? "–" : hoursLabel(insights.longestSleepHours)}
               </div>
               <div className="text-xs text-ink-2">
                 {insights.longestSleepStart
