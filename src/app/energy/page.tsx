@@ -97,7 +97,7 @@ export default async function EnergyPage({
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">Monthly balance</h2>
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
               {insights.monthly.map((m) => (
-                <li key={m.month} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <li key={m.month} className="list-row justify-between text-sm">
                   <span className="font-medium">{m.label}</span>
                   <span>wall {formatEnergy(m.wallKwh)}</span>
                   <span>pack {formatEnergy(m.packKwh)}</span>

@@ -149,7 +149,7 @@ export default async function CostsPage({
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">Cost by charging location</h2>
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
               {insights.places.map((place) => (
-                <li key={place.location} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <li key={place.location} className="list-row text-sm">
                   <span className="min-w-0 flex-1 truncate font-medium">{place.location}</span>
                   <span className="text-ink-2">{place.sessions} sessions</span>
                   <span className="text-ink-2">{place.sessionsWithCost} priced</span>

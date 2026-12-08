@@ -1,7 +1,7 @@
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
+import Pagination from "@/components/Pagination";
 import { listUpdates } from "@/lib/db/updates";
 import { safe } from "@/lib/db/pool";
 import { formatDuration } from "@/lib/format";
@@ -44,10 +44,7 @@ export default async function UpdatesPage({
           ))}
         </ul>
       )}
-      <nav className="mt-4 flex gap-3 text-sm">
-        {page > 1 && <Link className="pressable text-ink-2 hover:text-ink" href={`/updates?page=${page - 1}`}>← Newer</Link>}
-        {hasMore && <Link className="pressable text-ink-2 hover:text-ink" href={`/updates?page=${page + 1}`}>Older →</Link>}
-      </nav>
+      <Pagination page={page} hasMore={hasMore} label={null} hrefFor={(p) => `/updates?page=${p}`} />
     </div>
   );
 }
