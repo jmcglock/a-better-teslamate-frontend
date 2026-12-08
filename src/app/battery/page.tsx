@@ -99,12 +99,12 @@ export default async function BatteryPage({
             <table className="w-full text-sm">
               <thead className="bg-panel-2 text-ink-2">
                 <tr>
-                  <th className="px-3 py-2 text-left">Car</th>
-                  <th className="px-3 py-2 text-right">Current</th>
-                  <th className="px-3 py-2 text-right">Peak</th>
-                  <th className="px-3 py-2 text-right">New</th>
-                  <th className="px-3 py-2 text-right">Health</th>
-                  <th className="px-3 py-2 text-right">Degradation</th>
+                  <th scope="col" className="px-3 py-2 text-left">Car</th>
+                  <th scope="col" className="px-3 py-2 text-right">Current</th>
+                  <th scope="col" className="px-3 py-2 text-right">Peak</th>
+                  <th scope="col" className="px-3 py-2 text-right">New</th>
+                  <th scope="col" className="px-3 py-2 text-right">Health</th>
+                  <th scope="col" className="px-3 py-2 text-right">Degradation</th>
                 </tr>
               </thead>
               <tbody>

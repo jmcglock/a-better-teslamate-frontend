@@ -112,7 +112,12 @@ export default async function CalendarPage({
         </p>
       )}
       <div className="overflow-x-auto">
-        <div className="inline-grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}>
+        <div
+          role="img"
+          aria-label={`Daily ${metric} heatmap`}
+          className="inline-grid gap-[3px]"
+          style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
+        >
           {weeks.map((w, wi) => (
             <div key={wi} className="grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 12px)" }}>
               {Array.from({ length: 7 }).map((_, di) => {

@@ -124,10 +124,10 @@ export default async function CompareDrivesPage({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-ink-2">
-                <th className="px-4 py-2 font-medium">Metric</th>
-                <th className="px-4 py-2 text-right font-medium">A</th>
-                <th className="px-4 py-2 text-right font-medium">B</th>
-                <th className="px-4 py-2 text-right font-medium">B vs A</th>
+                <th scope="col" className="px-4 py-2 font-medium">Metric</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">A</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">B</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">B vs A</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
