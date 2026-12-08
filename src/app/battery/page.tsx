@@ -1,11 +1,13 @@
 import BatteryHealthChart from "@/components/charts/BatteryHealthChart";
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { DEFAULT_FORECAST_TARGET, FORECAST_TARGETS, parseForecastTarget, type BatteryForecast } from "@/lib/batteryForecast";
 import { batteryForecastFor, getBatteryHealth, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { kmToUnit } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -16,19 +18,14 @@ export default async function BatteryPage({
   searchParams: Promise<{ car?: string; target?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const targetPct = parseForecastTarget(sp.target);
 
   const [carsRes, settingsRes] = await Promise.all([safe(listCarIdentities()), safe(getSettings())]);
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
   const distUnit = unit === "mi" ? "mi" : "km";
   const toDist = (km: number | null) => (km === null ? null : Math.round(kmToUnit(km, unit === "mi" ? "mi" : "km")));
@@ -41,22 +38,18 @@ export default async function BatteryPage({
       const series = healthRes.ok ? healthRes.data : [];
       const newKm = newCarRatedRangeKm({ model: c.model, marketingName: c.marketingName, trimBadging: c.trimBadging, vin: c.vin });
       const summary = summarizeBatteryHealth(series, { newKm, efficiency: c.efficiency });
-      return { car: c, summary };
+      return { car: c, series, summary };
     }),
   );
 
-  const trendRes = await safe(getBatteryHealth(car.id, "all"));
-  const trend = trendRes.ok ? trendRes.data : [];
-  const newKm = newCarRatedRangeKm({ model: car.model, marketingName: car.marketingName, trimBadging: car.trimBadging, vin: car.vin });
-  const summary = summarizeBatteryHealth(trend, { newKm, efficiency: car.efficiency });
+  const { series: trend, summary } = summaries.find((s) => s.car.id === car.id)!;
   const forecast = batteryForecastFor(trend, summary, targetPct, Date.now());
 
   const carForLinks = cars.length > 1 ? car.id : null;
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Battery health</h1>
+      <PageHeader title="Battery health">
         {cars.length > 1 && (
           <FilterPills
             options={cars.map((c) => ({ key: String(c.id), label: c.name }))}
@@ -64,7 +57,7 @@ export default async function BatteryPage({
             hrefFor={(id) => forecastHref(Number(id), targetPct)}
           />
         )}
-      </div>
+      </PageHeader>
       {cars.length === 1 && <p className="mb-3 text-sm text-ink-2">{car.name}</p>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -77,7 +70,7 @@ export default async function BatteryPage({
       <BatteryHealthChart
         title="Rated range · full-pack"
         unit={distUnit}
-        color="#22c55e"
+        color="var(--chart-green)"
         data={trend.map((h) => ({ t: h.t, v: h.v === null ? null : toDist(h.v) }))}
         forecast={forecast.band.length > 0 && forecast.targetKm !== null ? {
           band: forecast.band.map((b) => ({ t: b.t, fit: toDistExact(b.fit), lo: toDistExact(b.lo), hi: toDistExact(b.hi) })),
@@ -87,7 +80,7 @@ export default async function BatteryPage({
         } : null}
       />
 
-      <section className="mt-6 rounded-lg border border-line bg-panel p-4">
+      <section className="mt-6 rounded-2xl border border-line bg-panel px-4 py-3">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-[family-name:var(--font-cond)] text-lg font-semibold tracking-tight">Capacity forecast</h2>
           <FilterPills
@@ -102,16 +95,16 @@ export default async function BatteryPage({
       {cars.length > 1 && (
         <div className="mt-6">
           <h2 className="mb-2 font-[family-name:var(--font-cond)] text-lg font-semibold tracking-tight">All cars</h2>
-          <div className="overflow-x-auto rounded-lg border border-line">
+          <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full text-sm">
               <thead className="bg-panel-2 text-ink-2">
                 <tr>
-                  <th className="px-3 py-2 text-left">Car</th>
-                  <th className="px-3 py-2 text-right">Current</th>
-                  <th className="px-3 py-2 text-right">Peak</th>
-                  <th className="px-3 py-2 text-right">New</th>
-                  <th className="px-3 py-2 text-right">Health</th>
-                  <th className="px-3 py-2 text-right">Degradation</th>
+                  <th scope="col" className="px-3 py-2 text-left">Car</th>
+                  <th scope="col" className="px-3 py-2 text-right">Current</th>
+                  <th scope="col" className="px-3 py-2 text-right">Peak</th>
+                  <th scope="col" className="px-3 py-2 text-right">New</th>
+                  <th scope="col" className="px-3 py-2 text-right">Health</th>
+                  <th scope="col" className="px-3 py-2 text-right">Degradation</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,7 +192,7 @@ function ForecastSummary({
 function ForecastStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] uppercase tracking-[0.16em] text-ink-2">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-ink-2">{label}</dt>
       <dd className="mt-0.5 font-mono">{value}</dd>
     </div>
   );
@@ -207,9 +200,9 @@ function ForecastStat({ label, value }: { label: string; value: string }) {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-panel p-4">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">{label}</p>
-      <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold">{value}</p>
+    <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+      <p className="text-xs uppercase tracking-wide text-ink-2">{label}</p>
+      <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">{value}</p>
       {sub ? <p className="mt-0.5 text-xs text-ink-2">{sub}</p> : null}
     </div>
   );

@@ -1,8 +1,10 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/EmptyState";
 import { getBatteryHealth, getEfficiencyByTemp, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { parseCarId } from "@/lib/db/range";
+import { selectCar } from "@/lib/db/range";
 import { formatDistance, formatEfficiency, formatEnergy, formatTemp } from "@/lib/format";
 import { DEFAULT_RESERVE_PCT, parseBounded, planTrip, toCelsius, toKm } from "@/lib/tripPlanner";
 
@@ -17,7 +19,7 @@ function Stat({ label, value, sub, tone }: { label: string; value: string; sub?:
   return (
     <div className={card}>
       <div className="text-xs uppercase tracking-wide text-ink-2">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "bad" ? "text-[var(--bad)]" : ""}`}>{value}</div>
+      <div className={`text-lg font-semibold ${tone === "bad" ? "text-accent" : ""}`}>{value}</div>
       {sub && <div className="text-xs text-ink-2">{sub}</div>}
     </div>
   );
@@ -29,9 +31,8 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
-  const carId = parseCarId(sp.car, cars.map((c) => c.id));
-  const car = cars.find((c) => c.id === carId) ?? cars[0];
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
+  const car = selectCar(cars, sp.car);
 
   const res = await safe(Promise.all([getEfficiencyByTemp(car.id, "all"), getBatteryHealth(car.id, "all"), getSettings()]));
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
@@ -63,15 +64,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Trip range planner</h1>
-        <p className="mt-1 text-sm text-ink-2">
-          Predict arrival charge from {car.name}&apos;s own efficiency at the trip temperature ({series.driveCount} logged drives).
-        </p>
-      </div>
+      <PageHeader
+        title="Trip range planner"
+        subtitle={`Predict arrival charge from ${car.name}'s own efficiency at the trip temperature (${series.driveCount} logged drives).`}
+      />
 
       {series.points.length === 0 ? (
-        <DataUnavailable service="database" detail="No drives with temperature data yet, so there is nothing to base a prediction on." />
+        <EmptyState title="No data yet" detail="No drives with temperature data yet, so there is nothing to base a prediction on." />
       ) : (
         <>
           <form method="get" className={`${card} mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6`}>

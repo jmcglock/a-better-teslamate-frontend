@@ -1,6 +1,7 @@
 import ActivityStrip from "@/components/ActivityStrip";
 import CarCard from "@/components/CarCard";
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import { getDashboardActivity } from "@/lib/db/activity";
 import { listCarCards } from "@/lib/db/cars";
 import { getSettings } from "@/lib/db/settings";
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
   const [cars, settings] = res.data;
 
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const activityRes = await safe(getDashboardActivity(cars.map((c) => c.id)));

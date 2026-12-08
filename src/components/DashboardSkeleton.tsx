@@ -1,6 +1,6 @@
 export default function DashboardSkeleton() {
   return (
-    <div className="animate-pulse space-y-6" aria-busy="true" aria-label="Loading dashboard">
+    <div className="animate-pulse space-y-6" role="status" aria-busy="true" aria-label="Loading dashboard">
       <div>
         <div className="h-3 w-28 rounded bg-[color-mix(in_oklab,var(--ink)_10%,transparent)]" />
         <div className="mt-2 h-8 w-48 rounded-lg bg-[color-mix(in_oklab,var(--ink)_10%,transparent)]" />

@@ -9,7 +9,6 @@
   --ink-2: #8b8b93;
   --line: #2a2a2e;
   --accent: #e31937;
-  --accent-soft: color-mix(in oklab, #e31937 18%, transparent);
   --state-charging: #12c96a;
   --state-driving: #3b9eff;
   --state-sentry: #f5a524;
@@ -35,7 +34,6 @@
     --ink-2: #5c5c66;
     --line: #e4e4e8;
     --accent: #cc0000;
-    --accent-soft: color-mix(in oklab, #cc0000 12%, transparent);
     --state-charging: #0a9d52;
     --state-driving: #1a73e8;
     --state-sentry: #c47a00;
@@ -86,27 +84,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-/* ── View Transitions (route changes) ── */
-@supports (view-transition-name: none) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 220ms;
-    animation-timing-function: var(--ease-out);
-  }
-  ::view-transition-old(root) {
-    animation-name: vt-fade-out;
-  }
-  ::view-transition-new(root) {
-    animation-name: vt-fade-in;
-  }
-}
-@keyframes vt-fade-out {
-  to { opacity: 0; }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; }
 }
 
 /* ── Page enter (template remount) ── */
@@ -416,9 +393,5 @@ body {
   }
   .live-toast.is-visible {
     transform: translateX(-50%) translateY(0);
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
   }
 }

@@ -13,6 +13,19 @@ export function num(v: string | number | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+export function round(v: number, places: number): number {
+  const p = 10 ** places;
+  return Math.round(v * p) / p;
+}
+
+/** "YYYY-MM" (UTC) → "Jul 26". */
+export function monthLabelFromKey(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(Date.UTC(y, (m || 1) - 1, 1));
+  const month = d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  return `${month} ${String(y).slice(-2)}`;
+}
+
 export function kmToUnit(km: number, unit: LengthUnit): number {
   return unit === "mi" ? km / KM_PER_MI : km;
 }

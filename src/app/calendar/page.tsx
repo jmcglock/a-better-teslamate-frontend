@@ -1,18 +1,24 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { calendarLevel, calendarWeeks, parseCalendarMetric, CALENDAR_METRICS } from "@/lib/calendar";
 import { getChargeDays, getDriveDays, statsRangeMonths } from "@/lib/db/stats";
 import { listCarIdentities } from "@/lib/db/stats";
 import { safe } from "@/lib/db/pool";
 import { localToday } from "@/lib/db/localTz";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { STATS_RANGES, parseStatsRange, statsRangeLabel } from "@/lib/db/stats";
 import { formatEnergy } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const DRIVE_SHADES = ["var(--line)", "#1e3a5f", "#2563eb", "#60a5fa", "#93c5fd"];
-const CHARGE_SHADES = ["var(--line)", "#064e3b", "#0a9d52", "#12c96a", "#6ee7a8"];
+const shadesOf = (color: string) => [
+  "var(--line)",
+  ...[35, 60, 85, 100].map((pct) => `color-mix(in oklab, var(${color}) ${pct}%, var(--line))`),
+];
+const DRIVE_SHADES = shadesOf("--chart-blue");
+const CHARGE_SHADES = shadesOf("--chart-green");
 
 type CalendarDay = { date: string; count: number; energyKwh: number | null };
 
@@ -22,20 +28,15 @@ export default async function CalendarPage({
   searchParams: Promise<{ car?: string; range?: string; metric?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const range = parseStatsRange(sp.range);
   const metric = parseCalendarMetric(sp.metric);
 
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
 
   const daysPromise: Promise<CalendarDay[]> =
     metric === "charges"
@@ -76,10 +77,7 @@ export default async function CalendarPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-          {metric === "drives" ? "Drive calendar" : "Charging calendar"}
-        </h1>
+      <PageHeader title={metric === "drives" ? "Drive calendar" : "Charging calendar"}>
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -105,7 +103,7 @@ export default async function CalendarPage({
             hrefFor={(key) => historyHref("/calendar", { defaultRange: "12m", car: carForLinks, range: key, metric: metricForLinks })}
           />
         </div>
-      </div>
+      </PageHeader>
       {cars.length === 1 && (
         <p className="mb-3 text-sm text-ink-2">
           {car.name} · {statsRangeLabel(range)} · {totalSessions}{" "}
@@ -114,7 +112,12 @@ export default async function CalendarPage({
         </p>
       )}
       <div className="overflow-x-auto">
-        <div className="inline-grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}>
+        <div
+          role="img"
+          aria-label={`Daily ${metric} heatmap`}
+          className="inline-grid gap-[3px]"
+          style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
+        >
           {weeks.map((w, wi) => (
             <div key={wi} className="grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 12px)" }}>
               {Array.from({ length: 7 }).map((_, di) => {

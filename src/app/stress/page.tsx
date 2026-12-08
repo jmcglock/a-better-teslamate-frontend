@@ -2,8 +2,9 @@ import BarPanel from "@/components/charts/BarPanel";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { getBatteryStress } from "@/lib/db/batteryStress";
-import { historyHref, parseCarId } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { safe } from "@/lib/db/pool";
 import {
   STATS_RANGES,
@@ -17,7 +18,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const fmtPct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
+const fmtPct = (v: number | null) => (v === null ? "–" : `${v.toFixed(1)}%`);
 
 export default async function StressPage({
   searchParams,
@@ -30,12 +31,11 @@ export default async function StressPage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   // Usable pack size comes from the same rated-range health series the battery page uses.
@@ -71,15 +71,7 @@ export default async function StressPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Battery stress
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Time-weighted SoC exposure, daily depth of discharge, and where charging stops.
-          </p>
-        </div>
+      <PageHeader title="Battery stress" subtitle="Time-weighted SoC exposure, daily depth of discharge, and where charging stops.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -96,13 +88,13 @@ export default async function StressPage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState
           title="No battery history"
           detail="Drive and charge a little and TeslaMate will record state-of-charge samples here."
-          icon="🔋"
+          icon="⌁"
         />
       ) : (
         <>
@@ -122,7 +114,7 @@ export default async function StressPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Equivalent cycles</div>
               <div className="text-lg font-semibold">
-                {stress.equivalentCycles === null ? "—" : stress.equivalentCycles.toFixed(2)}
+                {stress.equivalentCycles === null ? "–" : stress.equivalentCycles.toFixed(2)}
               </div>
               <div className="text-xs text-ink-2">
                 {stress.energyThroughputKwh.toFixed(0)} kWh charged

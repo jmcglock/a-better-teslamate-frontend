@@ -1,3 +1,5 @@
+import { monthLabelFromKey, round } from "@/lib/format";
+
 export type ChargeMonth = {
   /** YYYY-MM (UTC) */
   month: string;
@@ -61,18 +63,6 @@ export type CostInsights = {
   places: CostPlacePoint[];
   opportunity: CostOpportunity | null;
 };
-
-const round = (v: number, places: number) => {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
-};
-
-export function monthLabelFromKey(key: string): string {
-  const [y, m] = key.split("-").map(Number);
-  const d = new Date(Date.UTC(y, (m || 1) - 1, 1));
-  const month = d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
-  return `${month} ${String(y).slice(-2)}`;
-}
 
 function avgRate(cost: number, costEnergyKwh: number): number | null {
   if (costEnergyKwh <= 0) return null;

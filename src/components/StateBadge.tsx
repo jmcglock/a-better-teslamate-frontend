@@ -29,7 +29,7 @@ export default function StateBadge({
   const pulse = live && LIVE_STATES.has(state);
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium tracking-wide transition-[border-color,background-color,color] duration-300"
+      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium tracking-wide transition-[border-color,background-color,color] duration-(--dur)"
       style={{
         borderColor: `color-mix(in oklab, ${color} 40%, var(--line))`,
         background: `color-mix(in oklab, ${color} 12%, transparent)`,

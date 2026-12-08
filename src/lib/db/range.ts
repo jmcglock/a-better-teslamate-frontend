@@ -42,6 +42,12 @@ export function parseCarId(raw: string | undefined, knownIds: number[]): number 
   return id;
 }
 
+/** The car selected by `?car=`, falling back to the first car. */
+export function selectCar<T extends { id: number }>(cars: T[], raw: string | undefined): T {
+  const id = parseCarId(raw, cars.map((car) => car.id));
+  return cars.find((car) => car.id === id) ?? cars[0];
+}
+
 /** Bookmarkable path. Omits the default range and page 1. */
 export function historyHref(
   path: string,

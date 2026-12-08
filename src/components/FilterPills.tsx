@@ -17,6 +17,7 @@ export default function FilterPills({
           <Link
             key={option.key}
             href={hrefFor(option.key)}
+            aria-current={on ? "page" : undefined}
             className={`pressable rounded-full px-3 py-1 text-sm ${
               on ? "bg-accent text-white" : "border border-line text-ink-2 hover:text-ink"
             }`}

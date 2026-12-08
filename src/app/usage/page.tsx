@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { getUsageInsights } from "@/lib/db/usage";
 import {
@@ -10,7 +11,7 @@ import {
   statsRangeLabel,
   statsRangeMonths,
 } from "@/lib/db/stats";
-import { historyHref, parseCarId } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { safe } from "@/lib/db/pool";
 import { formatDuration, formatPct } from "@/lib/format";
 import type { UsageState } from "@/lib/usage";
@@ -42,12 +43,11 @@ export default async function UsagePage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   const res = await safe(getUsageInsights(car.id, months));
@@ -67,15 +67,7 @@ export default async function UsagePage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Usage &amp; sleep
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Where the car spends its time, how often it wakes, and how long it sleeps.
-          </p>
-        </div>
+      <PageHeader title="Usage & sleep" subtitle="Where the car spends its time, how often it wakes, and how long it sleeps.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -94,7 +86,7 @@ export default async function UsagePage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {insights.totalHours <= 0 ? (
         <EmptyState
@@ -131,14 +123,14 @@ export default async function UsagePage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Wakeups / day</div>
               <div className="text-lg font-semibold">
-                {insights.wakeupsPerDay === null ? "—" : insights.wakeupsPerDay.toFixed(2)}
+                {insights.wakeupsPerDay === null ? "–" : insights.wakeupsPerDay.toFixed(2)}
               </div>
               <div className="text-xs text-ink-2">{insights.wakeups} wakeups total</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Longest sleep</div>
               <div className="text-lg font-semibold">
-                {insights.longestSleepHours === null ? "—" : hoursLabel(insights.longestSleepHours)}
+                {insights.longestSleepHours === null ? "–" : hoursLabel(insights.longestSleepHours)}
               </div>
               <div className="text-xs text-ink-2">
                 {insights.longestSleepStart
@@ -177,7 +169,7 @@ export default async function UsagePage({
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]">
                       <div
-                        className="h-full rounded-full"
+                        className="progress-fill"
                         style={{ width: `${Math.max(0, Math.min(100, entry.pct))}%`, background: meta.color }}
                       />
                     </div>

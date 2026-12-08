@@ -1,5 +1,7 @@
 /** Pure state-time roll-up for TeslaMate's `states` history. */
 
+import { monthLabelFromKey, round } from "@/lib/format";
+
 export const USAGE_STATES = [
   "driving",
   "charging",
@@ -66,11 +68,6 @@ const MS_DAY = 86_400_000;
 
 const AWAKE = new Set<UsageState>(["driving", "charging", "online", "updating"]);
 
-const round = (v: number, places: number): number => {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
-};
-
 /**
  * Collapse TeslaMate's state enum into the six analytics buckets.
  * `suspended` is TeslaMate's "falling asleep" transition, and `idle` is an
@@ -104,12 +101,7 @@ function monthKey(ms: number): string {
   return new Date(ms).toISOString().slice(0, 7);
 }
 
-export function usageMonthLabel(key: string): string {
-  const [y, m] = key.split("-").map(Number);
-  const d = new Date(Date.UTC(y, (m || 1) - 1, 1));
-  const month = d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
-  return `${month} ${String(y).slice(-2)}`;
-}
+export const usageMonthLabel = monthLabelFromKey;
 
 type Clipped = { state: UsageState; start: number; end: number };
 

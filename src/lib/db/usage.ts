@@ -62,14 +62,6 @@ async function loadIntervals(carId: number, window: UsageWindow): Promise<UsageI
   }));
 }
 
-/** State intervals that overlap the window, oldest first. */
-export async function getUsageIntervals(
-  carId: number,
-  months: number | null,
-): Promise<UsageInterval[]> {
-  return loadIntervals(carId, await getUsageWindow(carId, months));
-}
-
 /** Full usage and sleep roll-up for one car and range. */
 export async function getUsageInsights(
   carId: number,

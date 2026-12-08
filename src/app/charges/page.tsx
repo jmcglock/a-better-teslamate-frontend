@@ -3,6 +3,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import ExportCsvLink from "@/components/ExportCsvLink";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
 import { getChargeTotals, listCharges, listTopChargeLocations } from "@/lib/db/charges";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -53,11 +54,14 @@ export default async function ChargesPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charges</h1>
-          <ExportCsvLink path="/api/charges/export" car={carId} range={range} />
-        </div>
+      <PageHeader
+        title="Charges"
+        titleAction={
+          <>
+            <ExportCsvLink path="/api/charges/export" car={carId} range={range} />
+          </>
+        }
+      >
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -72,7 +76,7 @@ export default async function ChargesPage({
             hrefFor={(key) => historyHref("/charges", { car: carId, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
       {charges.length > 0 || info.pastEnd ? (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-2xl border border-line bg-panel px-4 py-3">
@@ -90,7 +94,7 @@ export default async function ChargesPage({
           <div className="rounded-2xl border border-line bg-panel px-4 py-3">
             <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
             <div className="text-lg font-semibold">
-              {summary.avgCostPerKwh === null ? "—" : formatCost(summary.avgCostPerKwh, currency)}
+              {summary.avgCostPerKwh === null ? "–" : formatCost(summary.avgCostPerKwh, currency)}
             </div>
           </div>
         </div>
@@ -138,7 +142,7 @@ export default async function ChargesPage({
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">Top charging locations</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
             {topLocations.map((loc) => (
-              <li key={loc.location} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+              <li key={loc.location} className="list-row text-sm">
                 <span className="min-w-0 flex-1 truncate">{loc.location}</span>
                 <span className="text-ink-2">{loc.count} sessions</span>
                 <span>{formatEnergy(loc.energyKwh)}</span>

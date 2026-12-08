@@ -1,11 +1,13 @@
 import ChargePlaceSpend from "@/components/ChargePlaceSpend";
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
 import { chargeSpendByPlace, summarizePlaceSpend } from "@/lib/db/locations";
 import { getOdometerMilestones } from "@/lib/db/cars";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import {
   STATS_RANGES,
   getBatteryHealth,
@@ -31,21 +33,16 @@ export default async function StatsPage({
   searchParams: Promise<{ car?: string; range?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const range = parseStatsRange(sp.range);
 
   const [carsRes, settingsRes] = await Promise.all([safe(listCarIdentities()), safe(getSettings())]);
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
 
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
   const res = await safe(
@@ -80,16 +77,19 @@ export default async function StatsPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Stats</h1>
-          <a
-            href={historyHref("/api/export/all", { car: carForLinks, range: exportRange })}
-            className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
-          >
-            Export all
-          </a>
-        </div>
+      <PageHeader
+        title="Stats"
+        titleAction={
+          <>
+            <a
+              href={historyHref("/api/export/all", { car: carForLinks, range: exportRange })}
+              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+            >
+              Export all
+            </a>
+          </>
+        }
+      >
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -104,7 +104,7 @@ export default async function StatsPage({
             hrefFor={(key) => historyHref("/stats", { car: carForLinks, range: key, defaultRange: "12m" })}
           />
         </div>
-      </div>
+      </PageHeader>
       {cars.length === 1 && (
         <p className="mb-3 text-sm text-ink-2">{car.name}</p>
       )}

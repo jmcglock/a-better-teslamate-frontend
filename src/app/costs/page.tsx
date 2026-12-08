@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import BarPanel from "@/components/charts/BarPanel";
 import { getCostInsights } from "@/lib/db/costs";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -8,7 +9,7 @@ import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
 import {
   historyHref,
-  parseCarId,
+  selectCar,
 } from "@/lib/db/range";
 import { KM_PER_MI, formatCost, formatDistance, formatEnergy, formatPct } from "@/lib/format";
 import { STATS_RANGES, parseStatsRange, statsRangeMonths } from "@/lib/db/stats";
@@ -27,12 +28,11 @@ export default async function CostsPage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   const res = await safe(
@@ -57,15 +57,7 @@ export default async function CostsPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Charging costs
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Cost per distance, cost coverage, and where your charging money goes.
-          </p>
-        </div>
+      <PageHeader title="Charging costs" subtitle="Cost per distance, cost coverage, and where your charging money goes.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -80,7 +72,7 @@ export default async function CostsPage({
             hrefFor={(key) => historyHref("/costs", { defaultRange: "12m", car: cars.length > 1 ? car.id : null, range: key })}
           />
         </div>
-      </div>
+      </PageHeader>
 
       {!hasData ? (
         <EmptyState
@@ -106,14 +98,14 @@ export default async function CostsPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
               <div className="text-lg font-semibold">
-                {insights.summary.avgCostPerKwh === null ? "—" : formatCost(insights.summary.avgCostPerKwh, currency)}
+                {insights.summary.avgCostPerKwh === null ? "–" : formatCost(insights.summary.avgCostPerKwh, currency)}
               </div>
               <div className="text-xs text-ink-2">priced energy only</div>
             </div>
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Cost / 100 {unit}</div>
               <div className="text-lg font-semibold">
-                {costPer100Summary === null ? "—" : formatCost(costPer100Summary, currency)}
+                {costPer100Summary === null ? "–" : formatCost(costPer100Summary, currency)}
               </div>
               <div className="text-xs text-ink-2">{formatDistance(insights.summary.distanceKm, unit, 0)} driven</div>
             </div>
@@ -133,7 +125,7 @@ export default async function CostsPage({
               title={`Cost per 100 ${unit}`}
               unit={`${currency}/100${unit}`}
               data={costPer100KmData}
-              color="var(--good)"
+              color="var(--chart-green)"
               valuePrefix={currency}
               valueDecimals={2}
               valueSuffix=""
@@ -157,14 +149,14 @@ export default async function CostsPage({
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">Cost by charging location</h2>
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
               {insights.places.map((place) => (
-                <li key={place.location} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <li key={place.location} className="list-row text-sm">
                   <span className="min-w-0 flex-1 truncate font-medium">{place.location}</span>
                   <span className="text-ink-2">{place.sessions} sessions</span>
                   <span className="text-ink-2">{place.sessionsWithCost} priced</span>
                   <span>{formatEnergy(place.energyKwh)}</span>
                   <span>{formatCost(place.cost, currency)}</span>
                   <span className="text-ink-2">
-                    {place.avgCostPerKwh === null ? "—" : `${formatCost(place.avgCostPerKwh, currency)}/kWh`}
+                    {place.avgCostPerKwh === null ? "–" : `${formatCost(place.avgCostPerKwh, currency)}/kWh`}
                   </span>
                 </li>
               ))}

@@ -26,9 +26,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${cond.variable} ${mono.variable}`}>
       <body>
+        <a
+          href="#main"
+          className="sr-only rounded-full bg-accent px-4 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+        >
+          Skip to content
+        </a>
         <LiveProvider>
           <Nav />
-          <main className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">{children}</main>
+          <main id="main" className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">{children}</main>
           <LiveToast />
         </LiveProvider>
       </body>

@@ -61,7 +61,7 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
             Compare
           </Link>
           {hasRoute && (
-            <div className="flex gap-2" aria-label="Download route">
+            <div className="flex gap-2" role="group" aria-label="Download route">
               <a
                 href={`/api/drives/${drive.id}/gpx?format=gpx`}
                 download

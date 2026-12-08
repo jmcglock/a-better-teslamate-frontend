@@ -31,16 +31,6 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   return promise;
 }
 
-export function cacheGet<T>(key: string): T | undefined {
-  const hit = store.get(key);
-  if (!hit || hit.expires <= Date.now()) return undefined;
-  return hit.value as T;
-}
-
-export function cacheSet(key: string, value: unknown, ttlMs: number): void {
-  store.set(key, { value, expires: Date.now() + ttlMs });
-}
-
 export function cacheClear(prefix?: string): void {
   if (!prefix) {
     epoch += 1;

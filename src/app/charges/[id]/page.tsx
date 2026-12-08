@@ -33,14 +33,14 @@ export default async function ChargePage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-xl font-semibold">Charge at {charge.location}</h1>
+        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charge at {charge.location}</h1>
         <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
           {new Date(charge.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           {charge.chargeKind ? ` · ${charge.chargeKind}` : ""}
         </p>
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 rounded-lg border border-line bg-panel p-4 text-sm sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4 text-sm sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <div><dt className="text-xs text-ink-2">Added</dt><dd>{formatEnergy(charge.energyAddedKwh)}</dd></div>
         <div><dt className="text-xs text-ink-2">Used (wall)</dt><dd>{formatEnergy(charge.energyUsedKwh)}</dd></div>
         <div>
@@ -69,7 +69,7 @@ export default async function ChargePage({ params }: { params: Promise<{ id: str
       </dl>
 
       {charge.latitude !== null && charge.longitude !== null && (
-        <div className="h-56 overflow-hidden rounded-lg border border-line">
+        <div className="h-56 overflow-hidden rounded-2xl border border-line">
           <MiniMap latitude={charge.latitude} longitude={charge.longitude} />
         </div>
       )}

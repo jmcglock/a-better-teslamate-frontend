@@ -26,7 +26,7 @@ export default function BarPanel({
     return `${prefix}${numStr}${suffix}`;
   });
   return (
-    <figure className="rounded-lg border border-line bg-panel p-4">
+    <figure className="rounded-2xl border border-line bg-panel p-4">
       <figcaption className="mb-2 text-sm font-medium">
         {title} <span className="text-xs text-ink-2">({unit})</span>
       </figcaption>
@@ -36,7 +36,7 @@ export default function BarPanel({
           <XAxis dataKey="label" tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }} />
           <YAxis tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={false} width={46} />
           <Tooltip
-            formatter={(v) => [fmt(Number(v)), title]} cursor={{ fill: "rgb(127 127 127 / 0.08)" }}
+            formatter={(v) => [fmt(Number(v)), title]} cursor={{ fill: "color-mix(in oklab, var(--ink) 8%, transparent)" }}
             contentStyle={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 6, color: "var(--ink)" }}
           />
           <Bar dataKey="v" fill={color} radius={[4, 4, 0, 0]} isAnimationActive={false} />

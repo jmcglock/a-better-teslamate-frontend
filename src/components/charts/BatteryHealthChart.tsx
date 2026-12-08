@@ -51,7 +51,7 @@ export default function BatteryHealthChart({
   const names: Record<string, string> = { v: "Observed", fit: "Trend", range: "95% range" };
 
   return (
-    <figure className="rounded-lg border border-line bg-panel p-4">
+    <figure className="rounded-2xl border border-line bg-panel p-4">
       <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm font-medium">
         <span>
           {title} <span className="text-xs text-ink-2">({unit})</span>

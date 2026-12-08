@@ -1,3 +1,5 @@
+import { round } from "@/lib/format";
+
 export const HIGH_SOC_PCT = 80;
 export const LOW_SOC_PCT = 20;
 export const HIGH_STRESS_TEMP_C = 30;
@@ -75,11 +77,6 @@ export type BatteryStress = {
     pctAtOrAbove80: number | null;
     buckets: EndSocBucket[];
   };
-};
-
-const round = (v: number, places: number) => {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
 };
 
 export function socBucketLabel(fromSoc: number, toSoc: number): string {

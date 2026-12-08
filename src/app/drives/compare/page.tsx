@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import { DriveCompareCharts, type CompareSeries } from "@/components/charts/DriveCharts";
@@ -67,7 +68,7 @@ export default async function CompareDrivesPage({
     if (!options.some((o) => o.id === d.id)) options.unshift(d);
   }
 
-  const selectClass = "w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm";
+  const selectClass = "w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none";
 
   let body: React.ReactNode;
   if (idA === null || idB === null) {
@@ -110,7 +111,7 @@ export default async function CompareDrivesPage({
               className="pressable block rounded-2xl border border-line bg-panel p-4"
               style={{ borderLeft: `4px solid ${color}` }}
             >
-              <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Drive {tag} · {d.carName}</p>
+              <p className="text-xs uppercase tracking-wide text-ink-2">Drive {tag} · {d.carName}</p>
               <p className="mt-1 truncate font-[family-name:var(--font-cond)] text-lg font-semibold">{d.startLabel} → {d.endLabel}</p>
               <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
                 {new Date(d.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
@@ -123,10 +124,10 @@ export default async function CompareDrivesPage({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-ink-2">
-                <th className="px-4 py-2 font-medium">Metric</th>
-                <th className="px-4 py-2 text-right font-medium">A</th>
-                <th className="px-4 py-2 text-right font-medium">B</th>
-                <th className="px-4 py-2 text-right font-medium">B vs A</th>
+                <th scope="col" className="px-4 py-2 font-medium">Metric</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">A</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">B</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">B vs A</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -158,10 +159,11 @@ export default async function CompareDrivesPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Compare drives</h1>
-        <Link href="/drives" className="text-sm text-ink-2 hover:text-ink">← All drives</Link>
-      </div>
+      <PageHeader
+        title="Compare drives"
+        titleAction={<Link href="/drives" className="text-sm text-ink-2 hover:text-ink">← All drives</Link>}
+        className=""
+      />
 
       <form method="get" action="/drives/compare" className="grid gap-3 rounded-2xl border border-line bg-panel p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="block text-xs text-ink-2">

@@ -56,7 +56,7 @@ function openParts(
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-panel-2 px-4 py-3 transition-[border-color,background-color] duration-200">
+    <div className="rounded-2xl border border-line bg-panel-2 px-4 py-3 transition-[border-color,background-color] duration-(--dur)">
       <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">{label}</p>
       <p className="mt-1 font-[family-name:var(--font-cond)] text-xl font-semibold tracking-tight">
         <AnimatedNumber value={value} />

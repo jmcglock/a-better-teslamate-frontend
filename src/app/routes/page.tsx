@@ -1,6 +1,7 @@
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
+import PageHeader from "@/components/PageHeader";
 import { getRecurringRoutes } from "@/lib/db/recurringRoutes";
 import { listCarIdentities } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
@@ -9,7 +10,7 @@ import {
   HISTORY_RANGES,
   historyHref,
   historyRangeMonths,
-  parseCarId,
+  selectCar,
   parseHistoryRange,
 } from "@/lib/db/range";
 import {
@@ -97,12 +98,11 @@ export default async function RecurringRoutesPage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const range = parseHistoryRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = historyRangeMonths(range);
 
   const res = await safe(
@@ -113,15 +113,7 @@ export default async function RecurringRoutesPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            Recurring routes
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Repeated start/end pairs, commute candidates, and drives that break the pattern.
-          </p>
-        </div>
+      <PageHeader title="Recurring routes" subtitle="Repeated start/end pairs, commute candidates, and drives that break the pattern.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
@@ -138,7 +130,7 @@ export default async function RecurringRoutesPage({
             }
           />
         </div>
-      </div>
+      </PageHeader>
 
       {routes.summary.routes === 0 ? (
         <EmptyState
@@ -175,7 +167,7 @@ export default async function RecurringRoutesPage({
             <div className="rounded-2xl border border-line bg-panel px-4 py-3">
               <div className="text-xs uppercase tracking-wide text-ink-2">Cost basis</div>
               <div className="text-lg font-semibold">
-                {routes.costRate === null ? "—" : formatCost(routes.costRate, currency)}
+                {routes.costRate === null ? "–" : formatCost(routes.costRate, currency)}
               </div>
               <div className="text-xs text-ink-2">
                 {routes.costRate === null ? "no priced charging" : "avg charging rate / kWh"}
@@ -201,23 +193,23 @@ export default async function RecurringRoutesPage({
 
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg distance</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg distance</dt>
                     <dd className="font-medium">{formatDistance(route.avgDistanceKm, settings.unitOfLength)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg duration</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg duration</dt>
                     <dd className="font-medium">{formatDuration(route.avgDurationMin)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg efficiency</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg efficiency</dt>
                     <dd className="font-medium">
                       {formatEfficiency(route.avgEfficiencyWhPerKm, settings.unitOfLength)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg cost / drive</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg cost / drive</dt>
                     <dd className="font-medium">
-                      {route.avgCost === null ? "—" : formatCost(route.avgCost, currency)}
+                      {route.avgCost === null ? "–" : formatCost(route.avgCost, currency)}
                     </dd>
                   </div>
                 </dl>
