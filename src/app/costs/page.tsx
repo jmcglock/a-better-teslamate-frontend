@@ -150,7 +150,7 @@ export default async function CostsPage({
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
               {insights.places.map((place) => (
                 <li key={place.location} className="list-row text-sm">
-                  <span className="min-w-0 flex-1 truncate font-medium">{place.location}</span>
+                  <span className="min-w-32 flex-1 truncate font-medium">{place.location}</span>
                   <span className="text-ink-2">{place.sessions} sessions</span>
                   <span className="text-ink-2">{place.sessionsWithCost} priced</span>
                   <span>{formatEnergy(place.energyKwh)}</span>

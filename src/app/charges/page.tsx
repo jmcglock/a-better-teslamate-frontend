@@ -142,7 +142,7 @@ export default async function ChargesPage({
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">Top charging locations</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
             {topLocations.map((loc) => (
-              <li key={loc.location} className="list-row text-sm">
+              <li key={loc.location} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 truncate">{loc.location}</span>
                 <span className="text-ink-2">{loc.count} sessions</span>
                 <span>{formatEnergy(loc.energyKwh)}</span>
