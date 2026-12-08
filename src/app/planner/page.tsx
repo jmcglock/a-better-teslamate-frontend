@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import { getBatteryHealth, getEfficiencyByTemp, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
@@ -29,7 +30,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   const car = selectCar(cars, sp.car);
 
   const res = await safe(Promise.all([getEfficiencyByTemp(car.id, "all"), getBatteryHealth(car.id, "all"), getSettings()]));
@@ -70,7 +71,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
       </div>
 
       {series.points.length === 0 ? (
-        <DataUnavailable service="database" detail="No drives with temperature data yet, so there is nothing to base a prediction on." />
+        <EmptyState title="No data yet" detail="No drives with temperature data yet, so there is nothing to base a prediction on." />
       ) : (
         <>
           <form method="get" className={`${card} mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6`}>

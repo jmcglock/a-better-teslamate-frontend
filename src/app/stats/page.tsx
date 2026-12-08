@@ -1,5 +1,6 @@
 import ChargePlaceSpend from "@/components/ChargePlaceSpend";
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
@@ -37,7 +38,7 @@ export default async function StatsPage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const car = selectCar(cars, sp.car);

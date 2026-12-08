@@ -30,7 +30,7 @@ export default async function StressPage({
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) {
-    return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+    return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
   const range = parseStatsRange(sp.range);
@@ -101,7 +101,7 @@ export default async function StressPage({
         <EmptyState
           title="No battery history"
           detail="Drive and charge a little and TeslaMate will record state-of-charge samples here."
-          icon="🔋"
+          icon="⌁"
         />
       ) : (
         <>

@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import EfficiencyTempChart from "@/components/charts/EfficiencyTempChart";
 import { listCarIdentities } from "@/lib/db/stats";
@@ -17,7 +18,7 @@ export default async function EfficiencyPage({ searchParams }: { searchParams: P
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
   const car = selectCar(cars, sp.car);
 
@@ -38,7 +39,7 @@ export default async function EfficiencyPage({ searchParams }: { searchParams: P
         </div>
       </div>
       {cars.length === 1 && <p className="mb-3 text-sm text-ink-2">{car.name} · {statsRangeLabel(range)}</p>}
-      {series.points.length === 0 ? <DataUnavailable service="database" detail="No drives with temperature data in this range." /> : (
+      {series.points.length === 0 ? <EmptyState title="No data yet" detail="No drives with temperature data in this range." /> : (
         <>
           <p className="mb-3 text-sm text-ink-2">{series.driveCount} drives</p>
           <EfficiencyTempChart data={series.points} unit={settings.unitOfLength} />

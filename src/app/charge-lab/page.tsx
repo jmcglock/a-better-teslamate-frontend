@@ -28,7 +28,7 @@ export default async function ChargeLabPage({
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
   const range = parseHistoryRange(sp.range);
   const car = selectCar(cars, sp.car);

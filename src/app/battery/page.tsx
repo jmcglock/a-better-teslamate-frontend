@@ -1,5 +1,6 @@
 import BatteryHealthChart from "@/components/charts/BatteryHealthChart";
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import { DEFAULT_FORECAST_TARGET, FORECAST_TARGETS, parseForecastTarget, type BatteryForecast } from "@/lib/batteryForecast";
 import { batteryForecastFor, getBatteryHealth, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
@@ -21,7 +22,7 @@ export default async function BatteryPage({
   const [carsRes, settingsRes] = await Promise.all([safe(listCarIdentities()), safe(getSettings())]);
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
   const car = selectCar(cars, sp.car);
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";

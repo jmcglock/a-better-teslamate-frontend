@@ -1,12 +1,12 @@
-import Link from "next/link";
+import EmptyState from "@/components/EmptyState";
 
 export default function NotFound() {
   return (
-    <div className="rounded-lg border border-line bg-panel p-6">
-      <p className="font-medium">Page not found</p>
-      <p className="mt-1 text-sm text-ink-2">
-        The drive or charge you’re looking for doesn’t exist. <Link href="/" className="underline">Back to the dashboard</Link>.
-      </p>
-    </div>
+    <EmptyState
+      title="Page not found"
+      detail="The page you’re looking for doesn’t exist."
+      icon="?"
+      action={{ href: "/", label: "Back to the dashboard" }}
+    />
   );
 }

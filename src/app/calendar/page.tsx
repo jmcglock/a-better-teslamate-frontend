@@ -1,4 +1,5 @@
 import DataUnavailable from "@/components/DataUnavailable";
+import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import { calendarLevel, calendarWeeks, parseCalendarMetric, CALENDAR_METRICS } from "@/lib/calendar";
 import { getChargeDays, getDriveDays, statsRangeMonths } from "@/lib/db/stats";
@@ -32,7 +33,7 @@ export default async function CalendarPage({
   const carsRes = await safe(listCarIdentities());
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
-  if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
+  if (cars.length === 0) return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
 
   const car = selectCar(cars, sp.car);
 
