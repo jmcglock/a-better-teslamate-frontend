@@ -1,6 +1,6 @@
 export default function PageSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Loading">
+    <div className="animate-pulse space-y-4" role="status" aria-busy="true" aria-label="Loading">
       <div className="h-8 w-40 rounded-lg bg-[color-mix(in_oklab,var(--ink)_10%,transparent)]" />
       <div className="divide-y divide-line rounded-2xl border border-line bg-panel">
         {Array.from({ length: rows }, (_, i) => (
