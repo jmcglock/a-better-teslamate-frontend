@@ -4,6 +4,7 @@ import {
   historyRangeMonths,
   parseCarId,
   parseHistoryRange,
+  selectCar,
   sinceMonthsSql,
 } from "@/lib/db/range";
 
@@ -55,6 +56,15 @@ describe("parseCarId", () => {
     expect(parseCarId("9", [1, 2])).toBeNull();
     expect(parseCarId("1.5", [1])).toBeNull();
     expect(parseCarId(undefined, [1])).toBeNull();
+  });
+});
+
+describe("selectCar", () => {
+  const cars = [{ id: 1 }, { id: 2 }];
+  it("picks the requested car or falls back to the first", () => {
+    expect(selectCar(cars, "2")).toBe(cars[1]);
+    expect(selectCar(cars, "9")).toBe(cars[0]);
+    expect(selectCar(cars, undefined)).toBe(cars[0]);
   });
 });
 

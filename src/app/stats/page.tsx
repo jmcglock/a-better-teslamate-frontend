@@ -5,7 +5,7 @@ import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
 import { chargeSpendByPlace, summarizePlaceSpend } from "@/lib/db/locations";
 import { getOdometerMilestones } from "@/lib/db/cars";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import {
   STATS_RANGES,
   getBatteryHealth,
@@ -31,7 +31,6 @@ export default async function StatsPage({
   searchParams: Promise<{ car?: string; range?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const range = parseStatsRange(sp.range);
 
   const [carsRes, settingsRes] = await Promise.all([safe(listCarIdentities()), safe(getSettings())]);
@@ -41,11 +40,7 @@ export default async function StatsPage({
     return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
   }
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
 
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
   const res = await safe(

@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
 import {
   historyHref,
-  parseCarId,
+  selectCar,
 } from "@/lib/db/range";
 import { KM_PER_MI, formatCost, formatDistance, formatEnergy, formatPct } from "@/lib/format";
 import { STATS_RANGES, parseStatsRange, statsRangeMonths } from "@/lib/db/stats";
@@ -31,8 +31,7 @@ export default async function CostsPage({
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   const res = await safe(

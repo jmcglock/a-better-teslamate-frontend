@@ -10,7 +10,7 @@ import {
   statsRangeLabel,
   statsRangeMonths,
 } from "@/lib/db/stats";
-import { historyHref, parseCarId } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { safe } from "@/lib/db/pool";
 import { formatDuration, formatPct } from "@/lib/format";
 import type { UsageState } from "@/lib/usage";
@@ -46,8 +46,7 @@ export default async function UsagePage({
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   const res = await safe(getUsageInsights(car.id, months));

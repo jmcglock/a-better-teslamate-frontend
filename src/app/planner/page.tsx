@@ -2,7 +2,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import { getBatteryHealth, getEfficiencyByTemp, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { parseCarId } from "@/lib/db/range";
+import { selectCar } from "@/lib/db/range";
 import { formatDistance, formatEfficiency, formatEnergy, formatTemp } from "@/lib/format";
 import { DEFAULT_RESERVE_PCT, parseBounded, planTrip, toCelsius, toKm } from "@/lib/tripPlanner";
 
@@ -30,8 +30,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
   if (!carsRes.ok) return <DataUnavailable service="database" detail={carsRes.error} />;
   const cars = carsRes.data;
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
-  const carId = parseCarId(sp.car, cars.map((c) => c.id));
-  const car = cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
 
   const res = await safe(Promise.all([getEfficiencyByTemp(car.id, "all"), getBatteryHealth(car.id, "all"), getSettings()]));
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;

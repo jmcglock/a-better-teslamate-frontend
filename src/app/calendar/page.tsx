@@ -5,7 +5,7 @@ import { getChargeDays, getDriveDays, statsRangeMonths } from "@/lib/db/stats";
 import { listCarIdentities } from "@/lib/db/stats";
 import { safe } from "@/lib/db/pool";
 import { localToday } from "@/lib/db/localTz";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { STATS_RANGES, parseStatsRange, statsRangeLabel } from "@/lib/db/stats";
 import { formatEnergy } from "@/lib/format";
 
@@ -22,7 +22,6 @@ export default async function CalendarPage({
   searchParams: Promise<{ car?: string; range?: string; metric?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const range = parseStatsRange(sp.range);
   const metric = parseCalendarMetric(sp.metric);
 
@@ -31,11 +30,7 @@ export default async function CalendarPage({
   const cars = carsRes.data;
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
 
   const daysPromise: Promise<CalendarDay[]> =
     metric === "charges"

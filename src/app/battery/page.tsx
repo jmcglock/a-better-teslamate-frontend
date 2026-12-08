@@ -5,7 +5,7 @@ import { DEFAULT_FORECAST_TARGET, FORECAST_TARGETS, parseForecastTarget, type Ba
 import { batteryForecastFor, getBatteryHealth, listCarIdentities, newCarRatedRangeKm, summarizeBatteryHealth } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { kmToUnit } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,6 @@ export default async function BatteryPage({
   searchParams: Promise<{ car?: string; target?: string }>;
 }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const targetPct = parseForecastTarget(sp.target);
 
   const [carsRes, settingsRes] = await Promise.all([safe(listCarIdentities()), safe(getSettings())]);
@@ -24,11 +23,7 @@ export default async function BatteryPage({
   const cars = carsRes.data;
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
   const distUnit = unit === "mi" ? "mi" : "km";
   const toDist = (km: number | null) => (km === null ? null : Math.round(kmToUnit(km, unit === "mi" ? "mi" : "km")));

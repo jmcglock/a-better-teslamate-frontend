@@ -3,7 +3,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import { getBatteryStress } from "@/lib/db/batteryStress";
-import { historyHref, parseCarId } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { safe } from "@/lib/db/pool";
 import {
   STATS_RANGES,
@@ -34,8 +34,7 @@ export default async function StressPage({
   }
 
   const range = parseStatsRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = statsRangeMonths(range);
 
   // Usable pack size comes from the same rated-range health series the battery page uses.

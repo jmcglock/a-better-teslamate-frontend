@@ -7,7 +7,7 @@ import { getEnergyChargeMonths, getEnergyDriveMonths } from "@/lib/db/energyBudg
 import { listCarIdentities } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { HISTORY_RANGES, historyHref, historyRangeMonths, parseCarId, parseHistoryRange } from "@/lib/db/range";
+import { HISTORY_RANGES, historyHref, historyRangeMonths, selectCar, parseHistoryRange } from "@/lib/db/range";
 import { formatCost, formatEnergy } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +26,7 @@ export default async function EnergyPage({
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
 
   const range = parseHistoryRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((c) => c.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = historyRangeMonths(range);
 
   const res = await safe(Promise.all([getEnergyChargeMonths(car.id, months), getEnergyDriveMonths(car.id, months), getSettings()]));

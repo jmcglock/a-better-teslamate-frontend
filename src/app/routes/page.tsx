@@ -9,7 +9,7 @@ import {
   HISTORY_RANGES,
   historyHref,
   historyRangeMonths,
-  parseCarId,
+  selectCar,
   parseHistoryRange,
 } from "@/lib/db/range";
 import {
@@ -101,8 +101,7 @@ export default async function RecurringRoutesPage({
   }
 
   const range = parseHistoryRange(sp.range);
-  const carId = parseCarId(sp.car, cars.map((car) => car.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
   const months = historyRangeMonths(range);
 
   const res = await safe(

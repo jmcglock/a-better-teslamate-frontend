@@ -5,14 +5,13 @@ import { listCarIdentities } from "@/lib/db/stats";
 import { getEfficiencyByTemp } from "@/lib/db/stats";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
-import { historyHref } from "@/lib/db/range";
+import { historyHref, selectCar } from "@/lib/db/range";
 import { STATS_RANGES, parseStatsRange, statsRangeLabel } from "@/lib/db/stats";
 
 export const dynamic = "force-dynamic";
 
 export default async function EfficiencyPage({ searchParams }: { searchParams: Promise<{ car?: string; range?: string }> }) {
   const sp = await searchParams;
-  const requestedId = sp.car ? Number(sp.car) : null;
   const range = parseStatsRange(sp.range);
 
   const carsRes = await safe(listCarIdentities());
@@ -20,11 +19,7 @@ export default async function EfficiencyPage({ searchParams }: { searchParams: P
   const cars = carsRes.data;
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found." />;
 
-  let car = cars[0];
-  if (requestedId !== null && Number.isInteger(requestedId)) {
-    const found = cars.find((c) => c.id === requestedId);
-    if (found) car = found;
-  }
+  const car = selectCar(cars, sp.car);
 
   const res = await safe(Promise.all([getEfficiencyByTemp(car.id, range), getSettings()]));
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;

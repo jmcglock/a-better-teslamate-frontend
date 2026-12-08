@@ -3,7 +3,7 @@ import EmptyState from "@/components/EmptyState";
 import { getUpdateImpact } from "@/lib/db/updateImpact";
 import { listCarIdentities } from "@/lib/db/stats";
 import { safe } from "@/lib/db/pool";
-import { parseCarId } from "@/lib/db/range";
+import { selectCar } from "@/lib/db/range";
 import { KM_PER_MI, type LengthUnit } from "@/lib/format";
 import { getSettings } from "@/lib/db/settings";
 
@@ -43,8 +43,7 @@ export default async function UpdateImpactPage({
   const cars = carsRes.data;
   if (cars.length === 0) return <DataUnavailable service="database" detail="No cars found. Sign in to TeslaMate first." />;
 
-  const carId = parseCarId(sp.car, cars.map((c) => c.id));
-  const car = carId === null ? cars[0] : cars.find((c) => c.id === carId) ?? cars[0];
+  const car = selectCar(cars, sp.car);
 
   const res = await safe(Promise.all([getUpdateImpact(car.id), getSettings()]));
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
