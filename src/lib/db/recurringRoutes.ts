@@ -1,5 +1,5 @@
 import { cached } from "@/lib/cache";
-import { num } from "@/lib/format";
+import { num, round } from "@/lib/format";
 import {
   buildRecurringRoutes,
   type BuildRecurringRoutesOptions,
@@ -27,11 +27,6 @@ export type RecurringDriveRow = {
 export type RecurringRoutesResult = RecurringRoutes & {
   /** Average charging price used to estimate per-drive cost; null when unknown. */
   costRate: number | null;
-};
-
-const round = (v: number, places: number) => {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
 };
 
 /**

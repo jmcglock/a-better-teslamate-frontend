@@ -6,6 +6,8 @@
  * Pure module so the window and matching math is testable without Postgres.
  */
 
+import { round } from "@/lib/format";
+
 export const DAY_MS = 86_400_000;
 
 export type ImpactMetricKey = "efficiency" | "range" | "dcSpeed" | "standbyDrain";
@@ -98,11 +100,6 @@ const PRECISION: Record<ImpactMetricKey, number> = {
   dcSpeed: 1,
   standbyDrain: 2,
 };
-
-function round(v: number, places: number): number {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
-}
 
 function isNum(v: number | null | undefined): v is number {
   return typeof v === "number" && Number.isFinite(v);

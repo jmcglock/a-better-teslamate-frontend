@@ -1,3 +1,5 @@
+import { monthLabelFromKey, round } from "@/lib/format";
+
 export type EnergyChargeMonth = {
   month: string;
   wallKwh: number;
@@ -36,14 +38,6 @@ export type EnergyBudgetInsights = {
   };
   monthly: EnergyMonth[];
 };
-
-const round = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** places;
-
-function monthLabelFromKey(key: string): string {
-  const [y, m] = key.split("-").map(Number);
-  const d = new Date(Date.UTC(y, (m || 1) - 1, 1));
-  return `${d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })} ${String(y).slice(-2)}`;
-}
 
 export function buildEnergyBudget(
   chargeMonths: EnergyChargeMonth[],

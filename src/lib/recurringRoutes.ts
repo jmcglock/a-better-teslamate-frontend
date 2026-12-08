@@ -6,6 +6,8 @@
  * into `RouteDriveInput` (including estimated energy cost).
  */
 
+import { round } from "@/lib/format";
+
 export type RouteDriveInput = {
   id: number;
   /** ISO timestamp of the drive start. */
@@ -115,11 +117,6 @@ export function routeKey(startLabel: string, endLabel: string): string {
   const end = endLabel.trim().toLowerCase().replace(/\s+/g, " ");
   return `${start}\u0000${end}`;
 }
-
-const round = (v: number, places: number) => {
-  const p = 10 ** places;
-  return Math.round(v * p) / p;
-};
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);

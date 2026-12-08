@@ -1,3 +1,5 @@
+import { round } from "@/lib/format";
+
 export type ChargeLabSession = {
   id: number;
   location: string;
@@ -39,8 +41,6 @@ export type ChargeLabInsights = {
   sessions: ChargeLabSession[];
   sites: SiteScore[];
 };
-
-const round = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** places;
 
 function avg(values: number[]): number | null {
   if (values.length === 0) return null;
