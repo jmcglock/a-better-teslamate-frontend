@@ -132,7 +132,7 @@ export default async function CostsPage({
               title={`Cost per 100 ${unit}`}
               unit={`${currency}/100${unit}`}
               data={costPer100KmData}
-              color="var(--good)"
+              color="var(--chart-green)"
               valuePrefix={currency}
               valueDecimals={2}
               valueSuffix=""

@@ -17,7 +17,7 @@ function Stat({ label, value, sub, tone }: { label: string; value: string; sub?:
   return (
     <div className={card}>
       <div className="text-xs uppercase tracking-wide text-ink-2">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "bad" ? "text-[var(--bad)]" : ""}`}>{value}</div>
+      <div className={`text-lg font-semibold ${tone === "bad" ? "text-accent" : ""}`}>{value}</div>
       {sub && <div className="text-xs text-ink-2">{sub}</div>}
     </div>
   );

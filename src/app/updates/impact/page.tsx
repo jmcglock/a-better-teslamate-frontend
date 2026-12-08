@@ -86,7 +86,7 @@ export default async function UpdateImpactPage({
                       const { label, scale, digits } = metricMeta(key, unit);
                       const delta = m.delta === null ? null : m.delta * scale;
                       return (
-                        <tr key={key} className="border-b border-line-subtle/60 last:border-0">
+                        <tr key={key} className="border-b border-line/60 last:border-0">
                           <td className="px-2 py-1 font-medium">{label}</td>
                           <td className="px-2 py-1 text-right">{metricText(m.before, scale, digits)}</td>
                           <td className="px-2 py-1 text-right">{metricText(m.after, scale, digits)}</td>
