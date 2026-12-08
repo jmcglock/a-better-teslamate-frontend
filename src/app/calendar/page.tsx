@@ -11,8 +11,12 @@ import { formatEnergy } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const DRIVE_SHADES = ["var(--line)", "#1e3a5f", "#2563eb", "#60a5fa", "#93c5fd"];
-const CHARGE_SHADES = ["var(--line)", "#064e3b", "#0a9d52", "#12c96a", "#6ee7a8"];
+const shadesOf = (color: string) => [
+  "var(--line)",
+  ...[35, 60, 85, 100].map((pct) => `color-mix(in oklab, var(${color}) ${pct}%, var(--line))`),
+];
+const DRIVE_SHADES = shadesOf("--chart-blue");
+const CHARGE_SHADES = shadesOf("--chart-green");
 
 type CalendarDay = { date: string; count: number; energyKwh: number | null };
 

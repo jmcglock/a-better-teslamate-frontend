@@ -69,7 +69,7 @@ export default async function BatteryPage({
       <BatteryHealthChart
         title="Rated range · full-pack"
         unit={distUnit}
-        color="#22c55e"
+        color="var(--chart-green)"
         data={trend.map((h) => ({ t: h.t, v: h.v === null ? null : toDist(h.v) }))}
         forecast={forecast.band.length > 0 && forecast.targetKm !== null ? {
           band: forecast.band.map((b) => ({ t: b.t, fit: toDistExact(b.fit), lo: toDistExact(b.lo), hi: toDistExact(b.hi) })),
