@@ -111,7 +111,7 @@ export default async function CompareDrivesPage({
               className="pressable block rounded-2xl border border-line bg-panel p-4"
               style={{ borderLeft: `4px solid ${color}` }}
             >
-              <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Drive {tag} · {d.carName}</p>
+              <p className="text-xs uppercase tracking-wide text-ink-2">Drive {tag} · {d.carName}</p>
               <p className="mt-1 truncate font-[family-name:var(--font-cond)] text-lg font-semibold">{d.startLabel} → {d.endLabel}</p>
               <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
                 {new Date(d.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}

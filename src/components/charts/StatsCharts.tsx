@@ -39,9 +39,9 @@ export default function StatsCharts({
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-panel p-5">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Battery health</p>
-          <p className="mt-2 font-[family-name:var(--font-cond)] text-4xl font-semibold tracking-tight">
+        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+          <p className="text-xs uppercase tracking-wide text-ink-2">Battery health</p>
+          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
             {healthSummary.healthPct === null ? "–" : `${Math.round(healthSummary.healthPct)}%`}
           </p>
           <p className="mt-1 text-xs text-ink-2">
@@ -52,9 +52,9 @@ export default function StatsCharts({
                 : "–"}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-panel p-5">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Degradation</p>
-          <p className="mt-2 font-[family-name:var(--font-cond)] text-4xl font-semibold tracking-tight">
+        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+          <p className="text-xs uppercase tracking-wide text-ink-2">Degradation</p>
+          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
             {healthSummary.degradationPct === null ? "–" : `${Math.round(healthSummary.degradationPct)}%`}
           </p>
           <p className="mt-1 text-xs text-ink-2">
@@ -62,16 +62,16 @@ export default function StatsCharts({
             {healthSummary.newKwh !== null ? ` / ${fmtKwh(healthSummary.newKwh)} new` : ""}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-panel p-5">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Current full range</p>
-          <p className="mt-2 font-[family-name:var(--font-cond)] text-4xl font-semibold tracking-tight">
+        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+          <p className="text-xs uppercase tracking-wide text-ink-2">Current full range</p>
+          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
             {formatDistance(healthSummary.currentKm, unit, 0)}
           </p>
           <p className="mt-1 text-xs text-ink-2">projected at 100% SoC</p>
         </div>
-        <div className="rounded-2xl border border-line bg-panel p-5">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Charge spend ({spendLabel})</p>
-          <p className="mt-2 font-[family-name:var(--font-cond)] text-4xl font-semibold tracking-tight">
+        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+          <p className="text-xs uppercase tracking-wide text-ink-2">Charge spend ({spendLabel})</p>
+          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
             {currency}{totalCost.toFixed(0)}
           </p>
           <p className="mt-1 text-xs text-ink-2">

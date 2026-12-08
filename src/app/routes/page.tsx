@@ -193,21 +193,21 @@ export default async function RecurringRoutesPage({
 
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg distance</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg distance</dt>
                     <dd className="font-medium">{formatDistance(route.avgDistanceKm, settings.unitOfLength)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg duration</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg duration</dt>
                     <dd className="font-medium">{formatDuration(route.avgDurationMin)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg efficiency</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg efficiency</dt>
                     <dd className="font-medium">
                       {formatEfficiency(route.avgEfficiencyWhPerKm, settings.unitOfLength)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Avg cost / drive</dt>
+                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg cost / drive</dt>
                     <dd className="font-medium">
                       {route.avgCost === null ? "–" : formatCost(route.avgCost, currency)}
                     </dd>

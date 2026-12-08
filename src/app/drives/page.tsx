@@ -87,15 +87,15 @@ export default async function DrivesPage({
       </PageHeader>
       <section aria-label="Drive totals" className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-line bg-panel px-4 py-3 sm:grid-cols-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Drives</p>
+          <p className="text-xs uppercase tracking-wide text-ink-2">Drives</p>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">{formatDriveCount(totals.count)}</p>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Distance</p>
+          <p className="text-xs uppercase tracking-wide text-ink-2">Distance</p>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">{formatDistance(totals.distanceKm, settings.unitOfLength)}</p>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Driving time</p>
+          <p className="text-xs uppercase tracking-wide text-ink-2">Driving time</p>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">{formatDuration(totals.durationMin)}</p>
         </div>
       </section>

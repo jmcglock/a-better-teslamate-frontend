@@ -13,23 +13,23 @@ export default function ChargePlaceSpend({
 
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-sm font-medium uppercase tracking-[0.14em] text-ink-2">
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">
         Charge spend by place
       </h2>
       {rollup.home && (
         <div className="mb-3 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-panel p-5">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Home</p>
-            <p className="mt-2 font-[family-name:var(--font-cond)] text-3xl font-semibold tracking-tight">
+          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+            <p className="text-xs uppercase tracking-wide text-ink-2">Home</p>
+            <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
               {formatCost(rollup.home.cost, currency)}
             </p>
             <p className="mt-1 text-xs text-ink-2">
               {formatEnergy(rollup.home.energyKwh)} · {rollup.home.visits}×
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-5">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-ink-2">Away</p>
-            <p className="mt-2 font-[family-name:var(--font-cond)] text-3xl font-semibold tracking-tight">
+          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+            <p className="text-xs uppercase tracking-wide text-ink-2">Away</p>
+            <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
               {formatCost(rollup.away.cost, currency)}
             </p>
             <p className="mt-1 text-xs text-ink-2">

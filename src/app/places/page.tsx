@@ -25,7 +25,7 @@ export default async function PlacesPage() {
       />
 
       <section>
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-[0.14em] text-ink-2">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">
           Top charge locations
         </h2>
         {charges.length === 0 ? (
@@ -45,7 +45,7 @@ export default async function PlacesPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-[0.14em] text-ink-2">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">
           Frequent drive places
         </h2>
         {drives.length === 0 ? (
@@ -64,7 +64,7 @@ export default async function PlacesPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-[0.14em] text-ink-2">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-2">
           Geofences
         </h2>
         {geofences.length === 0 ? (
