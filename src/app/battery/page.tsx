@@ -36,14 +36,11 @@ export default async function BatteryPage({
       const series = healthRes.ok ? healthRes.data : [];
       const newKm = newCarRatedRangeKm({ model: c.model, marketingName: c.marketingName, trimBadging: c.trimBadging, vin: c.vin });
       const summary = summarizeBatteryHealth(series, { newKm, efficiency: c.efficiency });
-      return { car: c, summary };
+      return { car: c, series, summary };
     }),
   );
 
-  const trendRes = await safe(getBatteryHealth(car.id, "all"));
-  const trend = trendRes.ok ? trendRes.data : [];
-  const newKm = newCarRatedRangeKm({ model: car.model, marketingName: car.marketingName, trimBadging: car.trimBadging, vin: car.vin });
-  const summary = summarizeBatteryHealth(trend, { newKm, efficiency: car.efficiency });
+  const { series: trend, summary } = summaries.find((s) => s.car.id === car.id)!;
   const forecast = batteryForecastFor(trend, summary, targetPct, Date.now());
 
   const carForLinks = cars.length > 1 ? car.id : null;
