@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  clipBand,
   DEFAULT_FORECAST_TARGET,
   forecastBatteryCapacity,
   linearFit,
   parseForecastTarget,
   tCritical95,
+  yearsToTarget,
 } from "./batteryForecast";
 
 const T0 = Date.UTC(2022, 0, 1);
@@ -134,5 +136,42 @@ describe("forecastBatteryCapacity", () => {
     expect(f.projectedAt).not.toBeNull();
     expect(f.earliestAt).not.toBeNull();
     expect(f.latestAt).toBeNull();
+  });
+});
+
+describe("yearsToTarget", () => {
+  it("reports years from now to the projected crossing with a range", () => {
+    const pts = series(24, 490, 10, 4);
+    const now = pts[pts.length - 1].t;
+    const f = forecastBatteryCapacity(pts, { baselineKm: 500, now });
+    const y = yearsToTarget(f, now);
+    // Crossing ~9 years after T0, last sample ~1.9 years after T0.
+    expect(y.years!).toBeCloseTo(9 - 23 / 12, 0);
+    expect(y.value).toMatch(/^~\d+\.\d yrs$/);
+    expect(y.detail).toMatch(/^95% range /);
+  });
+
+  it("handles non-ok statuses", () => {
+    const now = T0 + 2 * YEAR;
+    expect(yearsToTarget(forecastBatteryCapacity(series(2, 490, 10)), now)).toMatchObject({ years: null, value: "–" });
+    expect(yearsToTarget(forecastBatteryCapacity(series(24, 490, -5), { baselineKm: 500 }), now).value).toBe("No decline");
+    expect(yearsToTarget(forecastBatteryCapacity(series(24, 390, 10), { baselineKm: 500 }), now)).toMatchObject({ years: 0, value: "Reached" });
+    expect(yearsToTarget(forecastBatteryCapacity(series(24, 499, 0.5, 0.01), { baselineKm: 500 }), now).value).toBe("25+ yrs");
+  });
+
+  it("never reports negative years", () => {
+    const pts = series(24, 490, 10);
+    const f = forecastBatteryCapacity(pts, { baselineKm: 500 });
+    expect(yearsToTarget(f, f.projectedAt! + YEAR).years).toBe(0);
+  });
+});
+
+describe("clipBand", () => {
+  const band = [1, 2, 3, 4].map((t) => ({ t, fit: 1, lo: 0, hi: 2 }));
+  it("keeps points at or after the window start", () => {
+    expect(clipBand(band, 3).map((b) => b.t)).toEqual([3, 4]);
+  });
+  it("returns the full band without a window", () => {
+    expect(clipBand(band, null)).toHaveLength(4);
   });
 });

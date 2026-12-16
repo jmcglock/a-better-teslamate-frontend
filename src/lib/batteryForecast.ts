@@ -212,3 +212,45 @@ export function forecastBatteryCapacity(
     band: buildBand(Math.max(shownEnd, projX)),
   };
 }
+
+export type YearsToTarget = {
+  /** Central estimate in years from `now`; null when there is no projected crossing */
+  years: number | null;
+  /** Short headline value, e.g. "~4.2 yrs" */
+  value: string;
+  /** One-line context, e.g. the 95% range */
+  detail: string;
+};
+
+const yearsBetween = (from: number, to: number) => Math.max(0, (to - from) / (365.25 * DAY_MS));
+const fmtYears = (y: number) => (y < 10 ? y.toFixed(1) : Math.round(y).toString());
+
+/** Summarize a forecast as "years until capacity reaches the target %". */
+export function yearsToTarget(f: BatteryForecast, now: number): YearsToTarget {
+  switch (f.status) {
+    case "insufficient-data":
+      return { years: null, value: "–", detail: "needs 4+ months of samples" };
+    case "already-below":
+      return { years: 0, value: "Reached", detail: `trend at or below ${f.targetPct}%` };
+    case "not-declining":
+      return { years: null, value: "No decline", detail: "trend is flat or rising" };
+    case "beyond-horizon":
+      return { years: null, value: `${FORECAST_HORIZON_YEARS}+ yrs`, detail: "beyond projection horizon" };
+    case "ok": {
+      const years = yearsBetween(now, f.projectedAt!);
+      const lo = f.earliestAt === null ? 0 : yearsBetween(now, f.earliestAt);
+      const hi = f.latestAt === null ? null : yearsBetween(now, f.latestAt);
+      return {
+        years,
+        value: `~${fmtYears(years)} yrs`,
+        detail: `95% range ${fmtYears(lo)}–${hi === null ? `${FORECAST_HORIZON_YEARS}+` : fmtYears(hi)} yrs`,
+      };
+    }
+  }
+}
+
+/** Drop band points before `fromT`, so the overlay matches a range-limited chart window. */
+export function clipBand(band: ForecastBandPoint[], fromT: number | null): ForecastBandPoint[] {
+  if (fromT === null) return band;
+  return band.filter((b) => b.t >= fromT);
+}

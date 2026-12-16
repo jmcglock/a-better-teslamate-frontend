@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import BarPanel from "./BarPanel";
-import TimeSeriesPanel from "./TimeSeriesPanel";
+import BatteryHealthChart from "./BatteryHealthChart";
 import { chartColor } from "./useChartColors";
 import { formatDistance, kmToUnit, type LengthUnit } from "@/lib/format";
+import { clipBand, yearsToTarget, type BatteryForecast } from "@/lib/batteryForecast";
 
 export default function StatsCharts({
   unit, mileage, efficiency, health, drain, healthSummary, chargeCost, currency = "$",
-  spendLabel = "12 mo",
+  spendLabel = "12 mo", healthForecast, now,
 }: {
   unit: LengthUnit;
   mileage: { label: string; v: number }[];
@@ -17,6 +19,8 @@ export default function StatsCharts({
   chargeCost?: { label: string; cost: number; energyKwh: number }[];
   currency?: string;
   spendLabel?: string;
+  healthForecast?: BatteryForecast | null;
+  now?: number;
   healthSummary: {
     currentKm: number | null;
     peakKm: number | null;
@@ -33,12 +37,23 @@ export default function StatsCharts({
   const toUnit = (km: number) => Math.round(kmToUnit(km, unit));
   const fmtKwh = (v: number | null) => (v === null ? "–" : `${v.toFixed(1)} kWh`);
 
+  const toUnitExact = (km: number) => kmToUnit(km, unit);
+  const healthStart = health.find((h) => h.v !== null)?.t ?? null;
+  const projection = healthForecast && now !== undefined ? yearsToTarget(healthForecast, now) : null;
+  const overlayBand = healthForecast ? clipBand(healthForecast.band, healthStart) : [];
+  const healthOverlay = healthForecast && healthForecast.targetKm !== null && overlayBand.length > 0 ? {
+    band: overlayBand.map((b) => ({ t: b.t, fit: toUnitExact(b.fit), lo: toUnitExact(b.lo), hi: toUnitExact(b.hi) })),
+    target: toUnitExact(healthForecast.targetKm),
+    targetLabel: `${healthForecast.targetPct}% health`,
+    projectedAt: healthForecast.projectedAt,
+  } : null;
+
   const totalCost = chargeCost?.reduce((s, m) => s + m.cost, 0) ?? 0;
   const totalEnergy = chargeCost?.reduce((s, m) => s + m.energyKwh, 0) ?? 0;
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`grid gap-3 sm:grid-cols-2 ${projection ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         <div className="rounded-2xl border border-line bg-panel px-4 py-3">
           <p className="text-xs uppercase tracking-wide text-ink-2">Battery health</p>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
@@ -62,6 +77,17 @@ export default function StatsCharts({
             {healthSummary.newKwh !== null ? ` / ${fmtKwh(healthSummary.newKwh)} new` : ""}
           </p>
         </div>
+        {projection && healthForecast && (
+          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
+            <p className="text-xs uppercase tracking-wide text-ink-2">Years to {healthForecast.targetPct}% health</p>
+            <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
+              {projection.value}
+            </p>
+            <p className="mt-1 text-xs text-ink-2">
+              {projection.detail} · <Link href="/battery" className="underline hover:text-ink">details</Link>
+            </p>
+          </div>
+        )}
         <div className="rounded-2xl border border-line bg-panel px-4 py-3">
           <p className="text-xs uppercase tracking-wide text-ink-2">Current full range</p>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
@@ -89,11 +115,10 @@ export default function StatsCharts({
           title="Consumption" unit={effUnit} color={chartColor.violet}
           data={efficiency.map((m) => ({ label: m.label, v: Math.round(unit === "mi" ? m.v * 1.609344 : m.v) }))}
         />
-        <TimeSeriesPanel
+        <BatteryHealthChart
           title="Battery health · full-pack range" unit={distUnit} color={chartColor.green}
           data={health.map((h) => ({ t: h.t, v: h.v === null ? null : toUnit(h.v) }))}
-          formatValue={(v) => `${Math.round(v)} ${distUnit}`}
-          formatTick={(t) => new Date(t).toLocaleDateString("en-US", { month: "short", year: "2-digit" })}
+          forecast={healthOverlay}
         />
         <BarPanel
           title="Standby drain" unit="%/day" color={chartColor.orange}
