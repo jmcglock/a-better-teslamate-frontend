@@ -10,6 +10,7 @@ import { getOdometerMilestones } from "@/lib/db/cars";
 import { historyHref, selectCar } from "@/lib/db/range";
 import {
   STATS_RANGES,
+  batteryForecastFor,
   getBatteryHealth,
   getMonthlyChargeCost,
   getMonthlyEfficiency,
@@ -22,6 +23,7 @@ import {
   statsRangeMonths,
   summarizeBatteryHealth,
 } from "@/lib/db/stats";
+import { DEFAULT_FORECAST_TARGET } from "@/lib/batteryForecast";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
 
@@ -71,6 +73,8 @@ export default async function StatsPage({
     newKm,
     efficiency: car.efficiency,
   });
+  const now = Date.now();
+  const healthForecast = batteryForecastFor(healthAll, healthSummary, DEFAULT_FORECAST_TARGET, now);
   const currency = process.env.CURRENCY ?? "$";
   const carForLinks = cars.length > 1 ? car.id : null;
   const exportRange = range;
@@ -117,6 +121,8 @@ export default async function StatsPage({
         chargeCost={chargeCost}
         currency={currency}
         healthSummary={healthSummary}
+        healthForecast={healthForecast}
+        now={now}
         spendLabel={statsRangeLabel(range).toLowerCase()}
       />
       <OdometerMilestones data={milestones} />
