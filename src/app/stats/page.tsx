@@ -5,6 +5,20 @@ import FilterPills from "@/components/FilterPills";
 import PageHeader from "@/components/PageHeader";
 import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
+import TripInsights from "@/components/charts/TripInsights";
+import { getChargeHours } from "@/lib/db/charges";
+import { getDriveHours, getTripDistanceHistogram } from "@/lib/db/drives";
+import { KM_PER_MI } from "@/lib/format";
+import {
+  commonTripLength,
+  fillDistanceHistogram,
+  fillHours,
+  peakHour,
+  shareOfTripsUnder,
+  summarizePeriods,
+  tripBucketEdgesKm,
+  tripDistanceBuckets,
+} from "@/lib/tripInsights";
 import { chargeSpendByPlace, summarizePlaceSpend } from "@/lib/db/locations";
 import { getOdometerMilestones } from "@/lib/db/cars";
 import { historyHref, selectCar } from "@/lib/db/range";
@@ -47,6 +61,8 @@ export default async function StatsPage({
   const car = selectCar(cars, sp.car);
 
   const unit = settingsRes.ok ? settingsRes.data.unitOfLength : "km";
+  const months = statsRangeMonths(range);
+  const tripBuckets = tripDistanceBuckets(unit);
   const res = await safe(
     Promise.all([
       getMonthlyMileage(car.id, range),
@@ -55,12 +71,15 @@ export default async function StatsPage({
       getBatteryHealth(car.id, "all"),
       getVampireDrain(car.id, range),
       getMonthlyChargeCost(car.id, range),
-      chargeSpendByPlace(car.id, statsRangeMonths(range)),
+      chargeSpendByPlace(car.id, months),
       getOdometerMilestones(car.id, unit),
+      getTripDistanceHistogram(car.id, months, tripBucketEdgesKm(tripBuckets)),
+      getDriveHours(car.id, months),
+      getChargeHours(car.id, months),
     ]),
   );
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
-  const [mileage, efficiency, health, healthAll, drain, chargeCost, places, milestones] = res.data;
+  const [mileage, efficiency, health, healthAll, drain, chargeCost, places, milestones, tripDist, driveHours, chargeHours] = res.data;
   const settings = settingsRes.ok ? settingsRes.data : null;
   if (!settings) return <DataUnavailable service="database" detail={settingsRes.ok ? "No settings" : settingsRes.error} />;
   const newKm = newCarRatedRangeKm({
@@ -78,6 +97,9 @@ export default async function StatsPage({
   const currency = process.env.CURRENCY ?? "$";
   const carForLinks = cars.length > 1 ? car.id : null;
   const exportRange = range;
+  const histogram = fillDistanceHistogram(tripBuckets, tripDist.rows);
+  const hours = fillHours(driveHours, chargeHours);
+  const shortKm = unit === "mi" ? 5 * KM_PER_MI : 10;
 
   return (
     <div>
@@ -124,6 +146,19 @@ export default async function StatsPage({
         healthForecast={healthForecast}
         now={now}
         spendLabel={statsRangeLabel(range).toLowerCase()}
+      />
+      <TripInsights
+        unit={unit}
+        histogram={histogram}
+        trips={tripDist.trips}
+        medianKm={tripDist.medianKm}
+        commonLength={commonTripLength(histogram)}
+        shortShare={shareOfTripsUnder(tripBuckets, histogram, shortKm)}
+        shortLabel={unit === "mi" ? "5 mi" : "10 km"}
+        hours={hours}
+        periods={summarizePeriods(hours)}
+        peakDriveHour={peakHour(hours, "drives")}
+        peakChargeHour={peakHour(hours, "charges")}
       />
       <OdometerMilestones data={milestones} />
       <ChargePlaceSpend rollup={summarizePlaceSpend(places)} currency={currency} />

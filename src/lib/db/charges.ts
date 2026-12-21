@@ -1,7 +1,7 @@
 import { cached } from "@/lib/cache";
 import { num } from "@/lib/format";
 import { sinceMonthsSql } from "./range";
-import { q } from "./pool";
+import { localTs, q } from "./pool";
 
 const CHARGE_TTL_MS = 30_000;
 
@@ -249,5 +249,25 @@ export async function getCharge(id: number): Promise<ChargeDetail | null> {
       [id],
     );
     return { ...mapChargeRow(rows[0]), points: points.map(mapCurvePoint) };
+  });
+}
+
+/** Charging session count and energy added by local start hour (0-23). */
+export async function getChargeHours(
+  carId: number,
+  months: number | null,
+): Promise<{ hour: number; charges: number; energyKwh: number }[]> {
+  return cached(`chargeHours:${carId}:${months ?? "all"}`, CHARGE_TTL_MS, async () => {
+    const params: unknown[] = [carId];
+    const rows = await q<{ hour: number; charges: number; energy_kwh: string | number | null }>(
+      `SELECT extract(hour FROM ${localTs("cp.start_date")})::int AS hour,
+              count(*)::int AS charges,
+              coalesce(sum(cp.charge_energy_added), 0) AS energy_kwh
+       FROM charging_processes cp
+       WHERE cp.car_id = $1 AND cp.charge_energy_added > 0.1${sinceMonthsSql("cp.start_date", months, params)}
+       GROUP BY 1 ORDER BY 1`,
+      params,
+    );
+    return rows.map((r) => ({ hour: Number(r.hour), charges: r.charges, energyKwh: num(r.energy_kwh) ?? 0 }));
   });
 }
