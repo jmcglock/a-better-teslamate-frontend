@@ -1,7 +1,8 @@
 import { cached } from "@/lib/cache";
 import { num } from "@/lib/format";
 import { sinceMonthsSql } from "./range";
-import { q } from "./pool";
+import type { DistanceBucketRow } from "@/lib/tripInsights";
+import { localTs, q } from "./pool";
 
 const DRIVE_TTL_MS = 30_000;
 
@@ -380,4 +381,66 @@ export function hasOverlayData(rows: readonly OverlayRow[]): boolean {
 export async function getDriveComparison(idA: number, idB: number): Promise<DriveComparison | null> {
   const [a, b] = await Promise.all([getDrive(idA), getDrive(idB)]);
   return a && b ? { a, b } : null;
+}
+
+export type TripDistanceSummary = {
+  rows: DistanceBucketRow[];
+  trips: number;
+  medianKm: number | null;
+};
+
+/** Trip counts per distance bucket (lower edges in km) plus the median trip length. */
+export async function getTripDistanceHistogram(
+  carId: number,
+  months: number | null,
+  edgesKm: readonly number[],
+): Promise<TripDistanceSummary> {
+  const key = `tripHistogram:${carId}:${months ?? "all"}:${edgesKm.map((e) => e.toFixed(2)).join(",")}`;
+  return cached(key, DRIVE_TTL_MS, async () => {
+    const params: unknown[] = [edgesKm];
+    const where = driveListWhere({ carId, months }, params);
+    const [bucketRows, statRows] = await Promise.all([
+      q<{ bucket: number; trips: number; distance_km: string | number | null }>(
+        `SELECT width_bucket(d.distance::float8, $1::float8[]) AS bucket,
+                count(*)::int AS trips,
+                sum(d.distance) AS distance_km
+         FROM drives d
+         WHERE ${where}
+         GROUP BY 1 ORDER BY 1`,
+        params,
+      ),
+      q<{ trips: number; median_km: string | number | null }>(
+        `SELECT count(*)::int AS trips,
+                percentile_cont(0.5) WITHIN GROUP (ORDER BY d.distance) AS median_km
+         FROM drives d
+         WHERE ${where}`,
+        params,
+      ),
+    ]);
+    return {
+      rows: bucketRows.map((r) => ({ bucket: Number(r.bucket), trips: r.trips, distanceKm: num(r.distance_km) ?? 0 })),
+      trips: statRows[0]?.trips ?? 0,
+      medianKm: num(statRows[0]?.median_km),
+    };
+  });
+}
+
+/** Drive count and minutes by local start hour (0-23). */
+export async function getDriveHours(
+  carId: number,
+  months: number | null,
+): Promise<{ hour: number; drives: number; driveMin: number }[]> {
+  return cached(`driveHours:${carId}:${months ?? "all"}`, DRIVE_TTL_MS, async () => {
+    const params: unknown[] = [];
+    const rows = await q<{ hour: number; drives: number; drive_min: string | number | null }>(
+      `SELECT extract(hour FROM ${localTs("d.start_date")})::int AS hour,
+              count(*)::int AS drives,
+              coalesce(sum(d.duration_min), 0) AS drive_min
+       FROM drives d
+       WHERE ${driveListWhere({ carId, months }, params)}
+       GROUP BY 1 ORDER BY 1`,
+      params,
+    );
+    return rows.map((r) => ({ hour: Number(r.hour), drives: r.drives, driveMin: num(r.drive_min) ?? 0 }));
+  });
 }
