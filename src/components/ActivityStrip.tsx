@@ -1,7 +1,23 @@
 import Link from "next/link";
+import Chip from "@/components/Chip";
+import Icon, { type IconName } from "@/components/Icon";
+import { toneVar, type Tone } from "@/lib/tone";
 import type { CarActivity } from "@/lib/db/activity";
 import type { Settings } from "@/lib/db/settings";
-import { formatCost, formatDistance, formatEnergy, formatDuration } from "@/lib/format";
+import { formatCost, formatDistance, formatEnergy, formatDuration, shortPlace } from "@/lib/format";
+
+function Total({ tone, icon, label, value, detail }: { tone: Tone; icon: IconName; label: string; value: string; detail?: string }) {
+  return (
+    <div>
+      <p className="flex items-center gap-1.5 text-xs" style={{ color: toneVar(tone) }}>
+        <Icon name={icon} className="h-3.5 w-3.5" />
+        {label}
+      </p>
+      <p className="mt-0.5 font-[family-name:var(--font-cond)] text-lg font-semibold tabular-nums">{value}</p>
+      {detail && <p className="text-[11px] text-ink-2">{detail}</p>}
+    </div>
+  );
+}
 
 function TotalsCard({
   title, distanceKm, energyKwh, cost, driveCount, chargeCount, settings, currency,
@@ -18,34 +34,10 @@ function TotalsCard({
   return (
     <div className="rounded-2xl border border-line bg-panel p-4">
       <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">{title}</p>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div>
-          <p className="text-xs text-ink-2">Driven</p>
-          <p className="font-[family-name:var(--font-cond)] text-lg font-semibold">
-            {formatDistance(distanceKm, settings.unitOfLength, 1)}
-          </p>
-          <p className="text-[11px] text-ink-2">{driveCount} drive{driveCount === 1 ? "" : "s"}</p>
-        </div>
-        <div>
-          <p className="text-xs text-ink-2">Charged</p>
-          <p className="font-[family-name:var(--font-cond)] text-lg font-semibold">
-            {formatEnergy(energyKwh)}
-          </p>
-          <p className="text-[11px] text-ink-2">{chargeCount} session{chargeCount === 1 ? "" : "s"}</p>
-        </div>
-        <div>
-          <p className="text-xs text-ink-2">Spend</p>
-          <p className="font-[family-name:var(--font-cond)] text-lg font-semibold">
-            {formatCost(cost, currency)}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-ink-2">Quick links</p>
-          <div className="mt-1 flex flex-col gap-0.5 text-sm">
-            <Link href="/drives" className="text-ink-2 hover:text-ink">Drives →</Link>
-            <Link href="/charges" className="text-ink-2 hover:text-ink">Charges →</Link>
-          </div>
-        </div>
+      <div className={`mt-3 grid gap-3 ${cost ? "grid-cols-3" : "grid-cols-2"}`}>
+        <Total tone="drive" icon="route" label="Driven" value={formatDistance(distanceKm, settings.unitOfLength, 1)} detail={`${driveCount} drive${driveCount === 1 ? "" : "s"}`} />
+        <Total tone="charge-ac" icon="bolt" label="Charged" value={formatEnergy(energyKwh)} detail={`${chargeCount} session${chargeCount === 1 ? "" : "s"}`} />
+        {cost ? <Total tone="cost" icon="coin" label="Spend" value={formatCost(cost, currency)} /> : null}
       </div>
     </div>
   );
@@ -98,7 +90,7 @@ export default function ActivityStrip({
           {d ? (
             <>
               <p className="mt-2 truncate text-sm font-medium">
-                {d.startLabel} → {d.endLabel}
+                {shortPlace(d.startLabel)} → {shortPlace(d.endLabel)}
               </p>
               <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-ink-2">
                 {new Date(d.startDate).toLocaleString("en-US", {
@@ -126,16 +118,15 @@ export default function ActivityStrip({
           </div>
           {c ? (
             <>
-              <p className="mt-2 truncate text-sm font-medium">{c.location}</p>
+              <p className="mt-2 truncate text-sm font-medium">{shortPlace(c.location)}</p>
               <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-ink-2">
                 {new Date(c.startDate).toLocaleString("en-US", {
                   month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
                 })}
                 {" · "}
                 {formatEnergy(c.energyAddedKwh)}
-                {" · "}
-                {formatCost(c.cost, currency)}
-                {c.chargeKind ? ` · ${c.chargeKind}` : ""}
+                {c.cost !== null && ` · ${formatCost(c.cost, currency)}`}
+                {c.chargeKind && <> <Chip tone={c.chargeKind === "DC" ? "charge-dc" : "charge-ac"}>{c.chargeKind}</Chip></>}
               </p>
             </>
           ) : (

@@ -15,6 +15,7 @@ export default async function PlacesPage() {
   );
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
   const [charges, drives, geofences, settings] = res.data;
+  const priced = charges.some((p) => (p.cost ?? 0) > 0);
 
   return (
     <div className="space-y-8">
@@ -37,7 +38,7 @@ export default async function PlacesPage() {
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.location}</span>
                 <span className="text-sm text-ink-2">{p.visits}×</span>
                 <span className="text-sm">{formatEnergy(p.energyKwh)}</span>
-                <span className="text-sm">{formatCost(p.cost, currency)}</span>
+                {priced && <span className="text-sm">{formatCost(p.cost, currency)}</span>}
               </li>
             ))}
           </ul>

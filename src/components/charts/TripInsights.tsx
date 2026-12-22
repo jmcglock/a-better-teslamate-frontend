@@ -3,22 +3,13 @@
 import {
   Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import StatCard from "@/components/StatCard";
 import BarPanel from "./BarPanel";
 import { chartColor } from "./useChartColors";
 import { formatDistance, formatEnergy, type LengthUnit } from "@/lib/format";
 import { hourLabel, type DistanceHistogramBar, type HourBar, type PeriodShare } from "@/lib/tripInsights";
 
 const tooltipStyle = { background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 6, color: "var(--ink)" };
-
-function Card({ title, value, detail }: { title: string; value: string; detail: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-      <p className="text-xs uppercase tracking-wide text-ink-2">{title}</p>
-      <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-xs text-ink-2">{detail}</p>
-    </div>
-  );
-}
 
 export default function TripInsights({
   unit, histogram, trips, medianKm, commonLength, shortShare, shortLabel,
@@ -49,23 +40,27 @@ export default function TripInsights({
       ) : (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card
-              title="Median trip"
+            <StatCard
+              tone="drive" icon="route"
+              label="Median trip"
               value={formatDistance(medianKm, unit)}
               detail={`${trips.toLocaleString("en-US")} trips`}
             />
-            <Card
-              title="Most common"
+            <StatCard
+              tone="drive" icon="chart"
+              label="Most common"
               value={commonLength ? `${commonLength} ${distUnit}` : "–"}
               detail={shortShare === null ? "–" : `${Math.round(shortShare)}% under ${shortLabel}`}
             />
-            <Card
-              title="Busiest driving hour"
+            <StatCard
+              tone="drive" icon="clock"
+              label="Busiest driving hour"
               value={peakDriveHour === null ? "–" : hourLabel(peakDriveHour)}
               detail="by trip start time"
             />
-            <Card
-              title="Typical charge start"
+            <StatCard
+              tone="charge-ac" icon="bolt"
+              label="Typical charge start"
               value={peakChargeHour === null ? "–" : hourLabel(peakChargeHour)}
               detail={`${totalCharges.toLocaleString("en-US")} sessions`}
             />
@@ -75,7 +70,7 @@ export default function TripInsights({
               title="Trip length"
               unit="trips"
               data={histogram.map((b) => ({ label: b.label, v: b.trips }))}
-              color={chartColor.blue}
+              color={chartColor.drive}
               formatValue={(v) => `${Math.round(v)} trips`}
             />
             <figure className="rounded-2xl border border-line bg-panel p-4">
@@ -83,7 +78,7 @@ export default function TripInsights({
                 Time of day <span className="text-xs text-ink-2">(sessions by start hour)</span>
               </figcaption>
               <ResponsiveContainer width="100%" height={200} debounce={50}>
-                <BarChart data={hours} margin={{ top: 4, right: 8, bottom: 0, left: -12 }} barCategoryGap="15%">
+                <BarChart data={hours} margin={{ top: 4, right: 8, bottom: 0, left: 0 }} barCategoryGap="15%">
                   <CartesianGrid stroke={chartColor.line} vertical={false} />
                   <XAxis dataKey="label" interval={2} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }} />
                   <YAxis allowDecimals={false} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={false} width={46} />
@@ -92,8 +87,8 @@ export default function TripInsights({
                     contentStyle={tooltipStyle}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="drives" name="Drives" fill={chartColor.blue} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="charges" name="Charges" fill={chartColor.green} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="drives" name="Drives" fill={chartColor.drive} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="charges" name="Charges" fill={chartColor.ac} radius={[3, 3, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </figure>

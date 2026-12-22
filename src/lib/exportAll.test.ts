@@ -26,7 +26,7 @@ function drive(overrides: Partial<DriveListItem> = {}): DriveListItem {
     startRatedRangeKm: null,
     endRatedRangeKm: null,
     efficiencyWhPerKm: 150,
-    carName: "Red",
+    carId: 1, carName: "Red",
     ...overrides,
   };
 }

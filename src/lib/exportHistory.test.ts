@@ -26,7 +26,7 @@ function drive(overrides: Partial<DriveListItem> = {}): DriveListItem {
     startRatedRangeKm: null,
     endRatedRangeKm: null,
     efficiencyWhPerKm: 150,
-    carName: "Red",
+    carId: 1, carName: "Red",
     ...overrides,
   };
 }
@@ -100,7 +100,7 @@ describe("drives export", () => {
             return {
               items: [drive({
                 id: 2,
-                carName: "Blue",
+                carId: 1, carName: "Blue",
                 startDate: "2026-06-15T12:00:00.000Z",
                 endDate: "2026-06-15T12:40:00.000Z",
                 startLabel: "Work",

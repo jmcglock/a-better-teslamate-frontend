@@ -104,7 +104,7 @@ export default async function CompareDrivesPage({
     body = (
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          {([["A", a, "var(--chart-blue)"], ["B", b, "var(--chart-orange)"]] as const).map(([tag, d, color]) => (
+          {([["A", a, "var(--tone-drive)"], ["B", b, "var(--tone-charge-dc)"]] as const).map(([tag, d, color]) => (
             <Link
               key={tag}
               href={`/drives/${d.id}`}

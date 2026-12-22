@@ -1,3 +1,8 @@
+import { groupByDay, sumOf } from "@/lib/dayGroups";
+import Chip from "@/components/Chip";
+import DayList from "@/components/DayList";
+import HistoryRow from "@/components/HistoryRow";
+import StatCard from "@/components/StatCard";
 import Link from "next/link";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
@@ -15,7 +20,7 @@ import {
   parseCarId,
   parseHistoryRange,
 } from "@/lib/db/range";
-import { formatCost, formatDuration, formatEnergy, formatPct } from "@/lib/format";
+import { formatCost, formatDuration, formatEnergy, formatPct, shortPlace } from "@/lib/format";
 import { HISTORY_PAGE_SIZE, pageInfo, pageRangeLabel } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +51,7 @@ export default async function ChargesPage({
   const totalsRes = await safe(totalsPromise);
   if (!totalsRes.ok) return <DataUnavailable service="database" detail={totalsRes.error} />;
   const summary = totalsRes.data;
+  const priced = summary.avgCostPerKwh !== null;
   const locationsRes = await safe(locationsPromise);
   const topLocations = locationsRes.ok ? locationsRes.data : [];
   const filtered = carId !== null || range !== "all";
@@ -78,25 +84,11 @@ export default async function ChargesPage({
         </div>
       </PageHeader>
       {charges.length > 0 || info.pastEnd ? (
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <div className="text-xs uppercase tracking-wide text-ink-2">Sessions</div>
-            <div className="text-lg font-semibold">{summary.sessions}</div>
-          </div>
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <div className="text-xs uppercase tracking-wide text-ink-2">Energy</div>
-            <div className="text-lg font-semibold">{formatEnergy(summary.energyKwh)}</div>
-          </div>
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <div className="text-xs uppercase tracking-wide text-ink-2">Cost</div>
-            <div className="text-lg font-semibold">{formatCost(summary.cost, currency)}</div>
-          </div>
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
-            <div className="text-lg font-semibold">
-              {summary.avgCostPerKwh === null ? "–" : formatCost(summary.avgCostPerKwh, currency)}
-            </div>
-          </div>
+        <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard tone="charge-ac" icon="bolt" label="Sessions" value={summary.sessions.toLocaleString("en-US")} />
+          <StatCard tone="charge-ac" icon="battery" label="Energy" value={formatEnergy(summary.energyKwh)} />
+          {priced && <StatCard tone="cost" icon="coin" label="Cost" value={formatCost(summary.cost, currency)} />}
+          {priced && <StatCard tone="cost" icon="coin" label="Avg cost/kWh" value={formatCost(summary.avgCostPerKwh, currency)} />}
         </div>
       ) : null}
       {info.pastEnd ? (
@@ -113,29 +105,32 @@ export default async function ChargesPage({
           icon="⚡"
         />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
-          {charges.map((c) => (
-            <li key={c.id}>
-              <Link href={`/charges/${c.id}`} className="list-row">
-                <span className="w-40 font-[family-name:var(--font-mono)] text-xs text-ink-2">
-                  {new Date(c.startDate).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}
-                </span>
-                {cars.length > 1 && <span className="text-xs text-ink-2">{c.carName}</span>}
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {c.location}
-                  {c.chargeKind ? (
-                    <span className="ml-2 text-xs text-ink-2">{c.chargeKind}</span>
-                  ) : null}
-                </span>
-                <span className="text-sm">{formatEnergy(c.energyAddedKwh)}</span>
-                <span className="text-sm text-ink-2">{formatPct(c.socStart)} → {formatPct(c.socEnd)}</span>
-                <span className="text-sm text-ink-2">{formatDuration(c.durationMin)}</span>
-                <span className="text-sm">{formatCost(c.cost, currency)}</span>
-                <span className="list-row-chevron text-sm" aria-hidden>→</span>
-              </Link>
-            </li>
+        <div className="space-y-5">
+          {groupByDay(charges, { page, hasMore }).map((group) => (
+            <DayList
+              key={group.day}
+              day={group.day}
+              summary={group.complete && `${group.items.length} ${group.items.length === 1 ? "session" : "sessions"} · ${formatEnergy(sumOf(group.items, (c) => c.energyAddedKwh))}`}
+            >
+              {group.items.map((c) => (
+                <HistoryRow
+                  key={c.id}
+                  href={`/charges/${c.id}`}
+                  startDate={c.startDate}
+                  title={shortPlace(c.location)}
+                  value={formatEnergy(c.energyAddedKwh)}
+                  details={[
+                    `${formatPct(c.socStart)} → ${formatPct(c.socEnd)}`,
+                    formatDuration(c.durationMin),
+                    c.cost !== null ? formatCost(c.cost, currency) : null,
+                    cars.length > 1 ? c.carName : null,
+                  ]}
+                  chip={c.chargeKind && <Chip tone={c.chargeKind === "DC" ? "charge-dc" : "charge-ac"}>{c.chargeKind}</Chip>}
+                />
+              ))}
+            </DayList>
           ))}
-        </ul>
+        </div>
       )}
       {topLocations.length > 0 ? (
         <section className="mt-6">
@@ -143,10 +138,10 @@ export default async function ChargesPage({
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
             {topLocations.map((loc) => (
               <li key={loc.location} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <span className="min-w-0 flex-1 truncate">{loc.location}</span>
+                <span className="min-w-0 flex-1 truncate">{shortPlace(loc.location)}</span>
                 <span className="text-ink-2">{loc.count} sessions</span>
                 <span>{formatEnergy(loc.energyKwh)}</span>
-                <span className="text-ink-2">{formatCost(loc.cost, currency)}</span>
+                {priced && <span className="text-ink-2">{formatCost(loc.cost, currency)}</span>}
               </li>
             ))}
           </ul>

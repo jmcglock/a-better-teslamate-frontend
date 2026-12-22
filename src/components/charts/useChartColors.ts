@@ -2,47 +2,47 @@
 
 import { useEffect, useState } from "react";
 
-export type ChartColors = { blue: string; green: string; orange: string; violet: string; ink2: string; line: string };
+const VARS = {
+  drive: "--tone-drive",
+  ac: "--tone-charge-ac",
+  dc: "--tone-charge-dc",
+  battery: "--tone-battery",
+  efficiency: "--tone-efficiency",
+  cost: "--tone-cost",
+  climate: "--tone-climate",
+  regen: "--tone-regen",
+  sleep: "--tone-sleep",
+  offline: "--tone-offline",
+  good: "--tone-good",
+  warn: "--tone-warn",
+  bad: "--tone-bad",
+  ink2: "--ink-2",
+  line: "--line",
+} as const;
+
+export type ChartColors = Record<keyof typeof VARS, string>;
+
+const KEYS = Object.keys(VARS) as (keyof typeof VARS)[];
+const build = (value: (key: keyof typeof VARS) => string) =>
+  Object.fromEntries(KEYS.map((key) => [key, value(key)])) as ChartColors;
 
 /** SVG presentation attributes honor these, so charts follow the theme without a hydration swap. */
-export const chartColor: ChartColors = {
-  blue: "var(--chart-blue)",
-  green: "var(--chart-green)",
-  orange: "var(--chart-orange)",
-  violet: "var(--chart-violet)",
-  ink2: "var(--ink-2)",
-  line: "var(--line)",
-};
+export const chartColor: ChartColors = build((key) => `var(${VARS[key]})`);
 
-const DARK: ChartColors = {
-  blue: "#3b9eff", green: "#12c96a", orange: "#f5a524", violet: "#a78bfa",
-  ink2: "#8b8b93", line: "#2a2a2e",
-};
+const DARK_DRIVE = "#4da3ff";
 
 function read(): ChartColors {
-  const s = getComputedStyle(document.documentElement);
-  const v = (name: string, fallback: string) => s.getPropertyValue(name).trim() || fallback;
-  return {
-    blue: v("--chart-blue", DARK.blue),
-    green: v("--chart-green", DARK.green),
-    orange: v("--chart-orange", DARK.orange),
-    violet: v("--chart-violet", DARK.violet),
-    ink2: v("--ink-2", DARK.ink2),
-    line: v("--line", DARK.line),
-  };
+  const style = getComputedStyle(document.documentElement);
+  return build((key) => style.getPropertyValue(VARS[key]).trim() || DARK_DRIVE);
 }
 
-function same(a: ChartColors, b: ChartColors): boolean {
-  return a.blue === b.blue && a.green === b.green && a.orange === b.orange
-    && a.violet === b.violet && a.ink2 === b.ink2 && a.line === b.line;
-}
-
+/** Resolved colors, for canvas and WebGL where CSS variables do not work. */
 export function useChartColors(): ChartColors {
-  const [colors, setColors] = useState<ChartColors>(DARK);
+  const [colors, setColors] = useState<ChartColors>(() => build(() => DARK_DRIVE));
   useEffect(() => {
     const apply = () => {
       const next = read();
-      setColors((prev) => (same(prev, next) ? prev : next));
+      setColors((prev) => (KEYS.every((key) => prev[key] === next[key]) ? prev : next));
     };
     apply();
     const mq = window.matchMedia("(prefers-color-scheme: dark)");

@@ -49,6 +49,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     };
 
     const onOpen = () => {
+      const first = !opened;
       opened = true;
       retryDelay = 2_000;
       if (offlineTimer !== null) {
@@ -57,7 +58,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }
       setConnected(true);
       if (wasDisconnected.current) {
-        setJustReconnected(true);
+        // A slow first connection restored nothing.
+        if (!first) setJustReconnected(true);
         wasDisconnected.current = false;
       }
     };

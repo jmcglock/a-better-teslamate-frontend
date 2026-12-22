@@ -26,11 +26,11 @@ export default function TimeSeriesPanel({
         {title} <span className="text-xs text-ink-2">({unit})</span>
       </figcaption>
       <ResponsiveContainer width="100%" height={200} debounce={50}>
-        <LineChart data={data} syncId={syncId} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
+        <LineChart data={data} syncId={syncId} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={chartColor.line} vertical={false} />
           <XAxis
             dataKey="t" type="number" domain={["dataMin", "dataMax"]} scale="time"
-            tickFormatter={tick} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }}
+            tickFormatter={tick} minTickGap={48} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }}
           />
           <YAxis
             domain={yDomain ?? ["auto", "auto"]} tick={{ fill: chartColor.ink2, fontSize: 11 }}

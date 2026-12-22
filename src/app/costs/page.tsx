@@ -1,3 +1,4 @@
+import StatCard from "@/components/StatCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
@@ -90,32 +91,26 @@ export default async function CostsPage({
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Sessions</div>
-              <div className="text-lg font-semibold">{insights.summary.sessions}</div>
-              <div className="text-xs text-ink-2">
-                {insights.summary.sessionsWithCost} with cost ({formatPct(insights.summary.costCoveragePct ?? 0)})
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Total cost</div>
-              <div className="text-lg font-semibold">{formatCost(insights.summary.cost, currency)}</div>
-              <div className="text-xs text-ink-2">{formatEnergy(insights.summary.energyKwh)} added</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Avg cost/kWh</div>
-              <div className="text-lg font-semibold">
-                {insights.summary.avgCostPerKwh === null ? "–" : formatCost(insights.summary.avgCostPerKwh, currency)}
-              </div>
-              <div className="text-xs text-ink-2">priced energy only</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Cost / 100 {unit}</div>
-              <div className="text-lg font-semibold">
-                {costPer100Summary === null ? "–" : formatCost(costPer100Summary, currency)}
-              </div>
-              <div className="text-xs text-ink-2">{formatDistance(insights.summary.distanceKm, unit, 0)} driven</div>
-            </div>
+            <StatCard
+              tone="charge-ac" icon="bolt" label="Sessions"
+              value={insights.summary.sessions}
+              detail={<>{insights.summary.sessionsWithCost} with cost ({formatPct(insights.summary.costCoveragePct ?? 0)})</>}
+            />
+            <StatCard
+              tone="cost" icon="coin" label="Total cost"
+              value={formatCost(insights.summary.cost, currency)}
+              detail={<>{formatEnergy(insights.summary.energyKwh)} added</>}
+            />
+            <StatCard
+              tone="cost" icon="coin" label="Avg cost/kWh"
+              value={insights.summary.avgCostPerKwh === null ? "–" : formatCost(insights.summary.avgCostPerKwh, currency)}
+              detail={<>priced energy only</>}
+            />
+            <StatCard
+              tone="cost" icon="route" label={`Cost / 100 ${unit}`}
+              value={costPer100Summary === null ? "–" : formatCost(costPer100Summary, currency)}
+              detail={<>{formatDistance(insights.summary.distanceKm, unit, 0)} driven</>}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -123,7 +118,7 @@ export default async function CostsPage({
               title="Monthly charging cost"
               unit={currency}
               data={costData}
-              color="var(--accent)"
+              color="var(--tone-cost)"
               valuePrefix={currency}
               valueDecimals={2}
               valueSuffix=""
@@ -132,7 +127,7 @@ export default async function CostsPage({
               title={`Cost per 100 ${unit}`}
               unit={`${currency}/100${unit}`}
               data={costPer100KmData}
-              color="var(--chart-green)"
+              color="var(--tone-drive)"
               valuePrefix={currency}
               valueDecimals={2}
               valueSuffix=""

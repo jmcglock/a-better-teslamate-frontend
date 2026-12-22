@@ -9,6 +9,8 @@ import {
   formatDistance, formatDuration, formatEnergy, formatOdometer, formatPct,
   formatPower, formatSinceDuration, formatSpeed, formatTemp, KM_PER_MI, PSI_PER_BAR,
 } from "@/lib/format";
+import { toneVar, type Tone } from "@/lib/tone";
+import Icon, { type IconName } from "./Icon";
 import AnimatedNumber from "./AnimatedNumber";
 import BatteryBar from "./BatteryBar";
 import StateBadge from "./StateBadge";
@@ -66,11 +68,20 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
+function FactLabel({ tone, icon, children }: { tone: Tone; icon: IconName; children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-1.5 text-xs text-ink-2">
+      <span style={{ color: toneVar(tone) }}><Icon name={icon} className="h-3.5 w-3.5" /></span>
+      {children}
+    </p>
+  );
+}
+
 function Flag({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "good" | "warn" | "hot" }) {
   const color =
-    tone === "good" ? "var(--state-charging)"
-    : tone === "warn" ? "var(--state-sentry)"
-    : tone === "hot" ? "var(--accent)"
+    tone === "good" ? "var(--tone-good)"
+    : tone === "warn" ? "var(--tone-warn)"
+    : tone === "hot" ? "var(--tone-bad)"
     : "var(--ink-2)";
   return (
     <span
@@ -490,8 +501,8 @@ export default function CarCard({ initial, settings }: { initial: CarCardData; s
 
         <div className="flex flex-col border-t border-line bg-panel-2 lg:col-span-2 lg:border-l lg:border-t-0">
           {lat !== null && lon !== null ? (
-            <div className="min-h-56 flex-1 p-3 sm:p-4">
-              <div className={`map-live-ring h-full min-h-52 ${connected ? "is-live" : ""}`}>
+            <div className="flex min-h-56 flex-1 flex-col p-3 sm:p-4">
+              <div className={`map-live-ring min-h-52 flex-1 ${connected ? "is-live" : ""}`}>
                 <MiniMap latitude={lat} longitude={lon} />
               </div>
               <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] text-ink-2">
@@ -509,37 +520,35 @@ export default function CarCard({ initial, settings }: { initial: CarCardData; s
 
       <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Odometer</p>
+          <FactLabel tone="drive" icon="gauge">Odometer</FactLabel>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">
             <AnimatedNumber value={formatOdometer(odo, settings.unitOfLength)} />
           </p>
         </div>
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Cabin</p>
+          <FactLabel tone="climate" icon="thermometer">Cabin</FactLabel>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">
             <AnimatedNumber value={formatTemp(insideTemp, settings.unitOfTemperature)} />
           </p>
         </div>
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Outside</p>
+          <FactLabel tone="climate" icon="thermometer">Outside</FactLabel>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">
             <AnimatedNumber value={formatTemp(outsideTemp, settings.unitOfTemperature)} />
           </p>
         </div>
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Software</p>
+          <FactLabel tone="efficiency" icon="chart">Software</FactLabel>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">{version ?? "–"}</p>
         </div>
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">Charge limit</p>
+          <FactLabel tone="charge-ac" icon="bolt">Charge limit</FactLabel>
           <p className="mt-1 font-[family-name:var(--font-cond)] text-lg font-semibold">
             <AnimatedNumber value={formatPct(chargeLimit)} />
           </p>
         </div>
         <div className="bg-panel px-4 py-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-2">
-            TPMS{hasTpms ? ` (${settings.unitOfPressure})` : ""}
-          </p>
+          <FactLabel tone={anyTpmsWarn ? "bad" : "battery"} icon="car">Tires{hasTpms ? ` (${settings.unitOfPressure})` : ""}</FactLabel>
           <p className={`mt-1 font-[family-name:var(--font-cond)] text-sm font-semibold leading-snug ${anyTpmsWarn ? "text-[color:var(--accent)]" : ""}`}>
             {hasTpms ? (
               <>

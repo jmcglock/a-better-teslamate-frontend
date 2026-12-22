@@ -12,7 +12,7 @@ export default function ExportCsvLink({
   return (
     <a
       href={historyHref(path, { car, range })}
-      className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+      className="pressable whitespace-nowrap rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
     >
       Export CSV
     </a>

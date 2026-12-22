@@ -1,4 +1,5 @@
 import EmptyState from "@/components/EmptyState";
+import StatCard from "@/components/StatCard";
 import type { OdometerMilestones as Milestones } from "@/lib/db/cars";
 
 const fmtDate = (iso: string) =>
@@ -18,19 +19,19 @@ export default function OdometerMilestones({ data }: { data: Milestones }) {
         <EmptyState title="No drives yet" detail="Milestones appear once TeslaMate logs drives." icon="◎" />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <p className="text-xs uppercase tracking-wide text-ink-2">Next · {fmtDist(next.distance, unit)}</p>
-            <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-              {next.eta ? fmtDate(next.eta) : "–"}
-            </p>
-            <p className="mt-1 text-xs text-ink-2">
-              {fmtDist(next.remaining, unit)} to go
-              {next.perDay !== null
-                ? ` · ${next.perDay.toFixed(1)} ${unit}/day over ${next.paceDays} days`
-                : ` · no drives in the last ${next.paceDays || 90} days`}
-            </p>
-            <p className="mt-1 text-xs text-ink-2">Odometer {fmtDist(odometer, unit)}</p>
-          </div>
+          <StatCard
+            tone="drive" icon="gauge" label={`Next · ${fmtDist(next.distance, unit)}`}
+            value={next.eta ? fmtDate(next.eta) : "–"}
+            detail={
+              <>
+                {fmtDist(next.remaining, unit)} to go
+                {next.perDay !== null
+                  ? ` · ${next.perDay.toFixed(1)} ${unit}/day over ${next.paceDays} days`
+                  : ` · no drives in the last ${next.paceDays || 90} days`}
+                <span className="mt-1 block">Odometer {fmtDist(odometer, unit)}</span>
+              </>
+            }
+          />
           {recent.length === 0 ? (
             <EmptyState
               title="No milestones logged yet"

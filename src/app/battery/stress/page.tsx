@@ -1,3 +1,5 @@
+import SectionTabs from "@/components/SectionTabs";
+import StatCard from "@/components/StatCard";
 import BarPanel from "@/components/charts/BarPanel";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
@@ -71,24 +73,25 @@ export default async function StressPage({
 
   return (
     <div>
-      <PageHeader title="Battery stress" subtitle="Time-weighted SoC exposure, daily depth of discharge, and where charging stops.">
+      <PageHeader title="Battery" subtitle="Time-weighted SoC exposure, daily depth of discharge, and where charging stops.">
         <div className="flex flex-wrap items-center gap-4">
           {cars.length > 1 && (
             <FilterPills
               options={cars.map((c) => ({ key: String(c.id), label: c.name }))}
               active={String(car.id)}
-              hrefFor={(id) => historyHref("/stress", { car: Number(id), range })}
+              hrefFor={(id) => historyHref("/battery/stress", { car: Number(id), range })}
             />
           )}
           <FilterPills
             options={STATS_RANGES}
             active={range}
             hrefFor={(key) =>
-              historyHref("/stress", { car: cars.length > 1 ? car.id : null, range: key })
+              historyHref("/battery/stress", { car: cars.length > 1 ? car.id : null, range: key })
             }
           />
         </div>
       </PageHeader>
+      <SectionTabs />
 
       {!hasData ? (
         <EmptyState
@@ -99,35 +102,26 @@ export default async function StressPage({
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Time above 80%</div>
-              <div className="text-lg font-semibold">{fmtPct(stress.pctAbove80)}</div>
-              <div className="text-xs text-ink-2">
-                of {stress.totalHours.toFixed(0)} observed hours
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Time below 20%</div>
-              <div className="text-lg font-semibold">{fmtPct(stress.pctBelow20)}</div>
-              <div className="text-xs text-ink-2">deep-discharge exposure</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Equivalent cycles</div>
-              <div className="text-lg font-semibold">
-                {stress.equivalentCycles === null ? "–" : stress.equivalentCycles.toFixed(2)}
-              </div>
-              <div className="text-xs text-ink-2">
-                {stress.energyThroughputKwh.toFixed(0)} kWh charged
-                {stress.packKwh === null ? "" : ` · ${stress.packKwh.toFixed(1)} kWh pack`}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Hot &amp; full</div>
-              <div className="text-lg font-semibold">{stress.highTempHighSoc.hours.toFixed(0)} h</div>
-              <div className="text-xs text-ink-2">
-                {fmtPct(stress.highTempHighSoc.pct)} of temp-tracked time
-              </div>
-            </div>
+            <StatCard
+              tone="warn" icon="battery" label="Time above 80%"
+              value={fmtPct(stress.pctAbove80)}
+              detail={<>of {stress.totalHours.toFixed(0)} observed hours</>}
+            />
+            <StatCard
+              tone="warn" icon="battery" label="Time below 20%"
+              value={fmtPct(stress.pctBelow20)}
+              detail={<>deep-discharge exposure</>}
+            />
+            <StatCard
+              tone="battery" icon="bolt" label="Equivalent cycles"
+              value={stress.equivalentCycles === null ? "–" : stress.equivalentCycles.toFixed(2)}
+              detail={<>{stress.energyThroughputKwh.toFixed(0)} kWh charged {stress.packKwh === null ? "" : ` · ${stress.packKwh.toFixed(1)} kWh pack`}</>}
+            />
+            <StatCard
+              tone="bad" icon="thermometer" label="Hot &amp; full"
+              value={<>{stress.highTempHighSoc.hours.toFixed(0)} h</>}
+              detail={<>{fmtPct(stress.highTempHighSoc.pct)} of temp-tracked time</>}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -135,7 +129,7 @@ export default async function StressPage({
               title="Time at state of charge"
               unit="% of time"
               data={histogramData}
-              color="var(--chart-blue)"
+              color="var(--tone-battery)"
               valueDecimals={1}
               valueSuffix="%"
             />
@@ -143,7 +137,7 @@ export default async function StressPage({
               title="Charge end SoC"
               unit="sessions"
               data={endSocData}
-              color="var(--chart-green)"
+              color="var(--tone-charge-ac)"
               valueDecimals={0}
               valueSuffix=" sessions"
             />
@@ -181,7 +175,7 @@ export default async function StressPage({
               title="Daily depth of discharge · last 90 days"
               unit="% DoD"
               data={dodData}
-              color="var(--chart-orange)"
+              color="var(--tone-warn)"
               valueDecimals={1}
               valueSuffix="% DoD"
             />
