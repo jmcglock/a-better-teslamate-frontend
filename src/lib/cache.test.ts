@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cacheClear, cached } from "@/lib/cache";
 
 afterEach(() => cacheClear());
@@ -22,6 +22,38 @@ describe("cache", () => {
   it("expires", async () => {
     await cached("x", -1, async () => "old");
     expect(await cached("x", 60_000, async () => "new")).toBe("new");
+  });
+
+  it("serves a stale value while refreshing once in the background", async () => {
+    await cached("swr", -1, async () => "old");
+    let n = 0;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const refresh = async () => {
+      n += 1;
+      await gate;
+      return "new";
+    };
+    expect(await cached("swr", 60_000, refresh, { staleMs: 60_000 })).toBe("old");
+    expect(await cached("swr", 60_000, refresh, { staleMs: 60_000 })).toBe("old");
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached("swr", 60_000, refresh, { staleMs: 60_000 })).toBe("new");
+    expect(n).toBe(1);
+  });
+
+  it("keeps the stale value when a background refresh fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await cached("swr-fail", -1, async () => "old");
+    const fail = async (): Promise<string> => {
+      throw new Error("nope");
+    };
+    expect(await cached("swr-fail", 60_000, fail, { staleMs: 60_000 })).toBe("old");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached("swr-fail", 60_000, fail, { staleMs: 60_000 })).toBe("old");
+    log.mockRestore();
   });
 
   it("joins in-flight calls", async () => {

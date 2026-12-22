@@ -74,7 +74,7 @@ export default function Nav() {
       }`}
     >
       <nav ref={navRef} className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" prefetch={false} className="pressable mr-3 flex shrink-0 items-center gap-2.5 leading-tight">
+        <Link href="/" className="pressable mr-3 flex shrink-0 items-center gap-2.5 leading-tight">
           <img src="/logo.png" alt="" width={32} height={32} className="brand-logo h-8 w-8 shrink-0" />
           <span className="hidden flex-col sm:flex">
             <span className="font-[family-name:var(--font-cond)] text-sm font-semibold tracking-[0.14em] text-ink">
@@ -87,7 +87,6 @@ export default function Nav() {
         <div className="ml-auto hidden items-center gap-1.5 md:flex">
           <Link
             href={vehicle.href}
-            prefetch={false}
             className={`${pill} ${current === vehicle.href ? activePill : idlePill}`}
             aria-current={current === vehicle.href ? "page" : undefined}
           >
@@ -119,7 +118,6 @@ export default function Nav() {
                         <Link
                           key={href}
                           href={href}
-                          prefetch={false}
                           role="menuitem"
                           aria-current={active ? "page" : undefined}
                           className={`pressable block rounded-xl px-3 py-2 text-sm ${
@@ -158,7 +156,6 @@ export default function Nav() {
           <div className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-panel px-4 pb-5 pt-3 shadow-[0_12px_32px_rgba(0,0,0,0.35)] md:hidden">
             <Link
               href={vehicle.href}
-              prefetch={false}
               className={`pressable mb-3 block rounded-xl px-3 py-2 text-sm ${
                 current === vehicle.href ? "bg-accent text-white" : idlePill
               }`}
@@ -173,7 +170,6 @@ export default function Nav() {
                     <Link
                       key={href}
                       href={href}
-                      prefetch={false}
                       aria-current={href === current ? "page" : undefined}
                       className={`pressable block rounded-xl px-3 py-2 text-sm ${
                         href === current ? "bg-accent text-white" : idlePill

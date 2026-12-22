@@ -124,6 +124,46 @@ function clipIntervals(intervals: UsageInterval[], windowStart: number, windowEn
   return out.sort((a, b) => a.start - b.start);
 }
 
+/**
+ * TeslaMate's `states` only records online, offline and asleep; drives and
+ * charges live in their own tables. Cut those spans out of the state history
+ * and put them in their place so no time is counted twice.
+ */
+export function overlayActivity(states: UsageInterval[], activity: UsageInterval[]): UsageInterval[] {
+  const spans: { state: string; start: number; end: number }[] = [];
+  let covered = -Infinity;
+  const sorted = activity
+    .flatMap((a) => {
+      const start = parseMs(a.start);
+      const end = a.end === null ? null : parseMs(a.end);
+      return start === null || end === null ? [] : [{ state: a.state, start, end }];
+    })
+    .sort((a, b) => a.start - b.start);
+  for (const span of sorted) {
+    const start = Math.max(span.start, covered);
+    if (span.end <= start) continue;
+    spans.push({ ...span, start });
+    covered = span.end;
+  }
+
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const out: UsageInterval[] = spans.map((s) => ({ state: s.state, start: iso(s.start), end: iso(s.end) }));
+  for (const interval of states) {
+    let cursor = parseMs(interval.start);
+    if (cursor === null) continue;
+    const end = interval.end === null ? Infinity : parseMs(interval.end);
+    if (end === null) continue;
+    for (const span of spans) {
+      if (span.end <= cursor) continue;
+      if (span.start >= end) break;
+      if (span.start > cursor) out.push({ state: interval.state, start: iso(cursor), end: iso(span.start) });
+      cursor = span.end;
+    }
+    if (cursor < end) out.push({ state: interval.state, start: iso(cursor), end: interval.end });
+  }
+  return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
 /** Merge back-to-back rows for the same state so sleep runs stay contiguous. */
 function mergeIntervals(intervals: Clipped[]): Clipped[] {
   const out: Clipped[] = [];

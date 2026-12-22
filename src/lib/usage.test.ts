@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildUsageInsights,
   normalizeUsageState,
+  overlayActivity,
   usageMonthLabel,
   type UsageInterval,
 } from "./usage";
@@ -175,5 +176,33 @@ describe("buildUsageInsights", () => {
     expect(result.totalHours).toBe(0);
     expect(result.wakeupsPerDay).toBeNull();
     expect(result.monthly).toEqual([]);
+  });
+});
+
+describe("overlayActivity", () => {
+  it("replaces the covered part of a state without double counting", () => {
+    const states: UsageInterval[] = [
+      { state: "online", start: "2026-01-01T10:00:00Z", end: "2026-01-01T12:00:00Z" },
+      { state: "offline", start: "2026-01-01T12:00:00Z", end: null },
+    ];
+    const activity: UsageInterval[] = [
+      { state: "driving", start: "2026-01-01T10:30:00Z", end: "2026-01-01T11:00:00Z" },
+      { state: "charging", start: "2026-01-01T10:45:00Z", end: "2026-01-01T13:00:00Z" },
+    ];
+    const window = { start: "2026-01-01T10:00:00Z", end: "2026-01-01T14:00:00Z" };
+    const result = buildUsageInsights(overlayActivity(states, activity), window);
+    expect(result.totalHours).toBe(4);
+    expect(hours(result, "online")).toBe(0.5);
+    expect(hours(result, "driving")).toBe(0.5);
+    expect(hours(result, "charging")).toBe(2);
+    expect(hours(result, "offline")).toBe(1);
+  });
+
+  it("ignores activity that never finished", () => {
+    const states: UsageInterval[] = [
+      { state: "online", start: "2026-01-01T10:00:00Z", end: "2026-01-01T12:00:00Z" },
+    ];
+    const open: UsageInterval[] = [{ state: "driving", start: "2026-01-01T10:30:00Z", end: null }];
+    expect(overlayActivity(states, open)).toHaveLength(1);
   });
 });

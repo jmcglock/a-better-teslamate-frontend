@@ -49,7 +49,11 @@ export async function listCarCards(): Promise<CarCard[]> {
              (SELECT s.state FROM states s WHERE s.car_id = c.id ORDER BY s.start_date DESC LIMIT 1) AS db_state
       FROM cars c
       LEFT JOIN LATERAL (
-        SELECT * FROM positions p WHERE p.car_id = c.id ORDER BY p.date DESC LIMIT 1
+        -- The range predicate matches TeslaMate's partial (car_id, date) index;
+        -- without it this scans every position. Streaming-only rows are skipped.
+        SELECT * FROM positions p
+        WHERE p.car_id = c.id AND p.ideal_battery_range_km IS NOT NULL
+        ORDER BY p.date DESC LIMIT 1
       ) p ON true
       ORDER BY c.display_priority NULLS LAST, c.id
     `);

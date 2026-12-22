@@ -4,6 +4,7 @@ import { memo, useEffect, useRef } from "react";
 import { Map, Marker } from "maplibre-gl";
 import type { Map as MaplibreMap, Marker as MaplibreMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import "./mapWorker";
 
 export const OSM_STYLE = {
   version: 8 as const,

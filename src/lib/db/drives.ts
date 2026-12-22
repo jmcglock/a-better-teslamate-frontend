@@ -399,6 +399,9 @@ export async function getTripDistanceHistogram(
   return cached(key, DRIVE_TTL_MS, async () => {
     const params: unknown[] = [edgesKm];
     const where = driveListWhere({ carId, months }, params);
+    // Postgres rejects a bound parameter the query never references, so the median query gets its own list.
+    const statParams: unknown[] = [];
+    const statWhere = driveListWhere({ carId, months }, statParams);
     const [bucketRows, statRows] = await Promise.all([
       q<{ bucket: number; trips: number; distance_km: string | number | null }>(
         `SELECT width_bucket(d.distance::float8, $1::float8[]) AS bucket,
@@ -413,8 +416,8 @@ export async function getTripDistanceHistogram(
         `SELECT count(*)::int AS trips,
                 percentile_cont(0.5) WITHIN GROUP (ORDER BY d.distance) AS median_km
          FROM drives d
-         WHERE ${where}`,
-        params,
+         WHERE ${statWhere}`,
+        statParams,
       ),
     ]);
     return {
