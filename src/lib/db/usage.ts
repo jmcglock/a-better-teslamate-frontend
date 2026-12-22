@@ -1,5 +1,5 @@
 import { cached } from "@/lib/cache";
-import { buildUsageInsights, type UsageInsights, type UsageInterval } from "@/lib/usage";
+import { buildUsageInsights, overlayActivity, type UsageInsights, type UsageInterval } from "@/lib/usage";
 import { q } from "./pool";
 
 const USAGE_TTL_MS = 5 * 60_000;
@@ -62,6 +62,26 @@ async function loadIntervals(carId: number, window: UsageWindow): Promise<UsageI
   }));
 }
 
+async function loadActivity(carId: number, window: UsageWindow): Promise<UsageInterval[]> {
+  const rows = await q<UsageRow>(
+    `
+    SELECT 'driving' AS state, start_date, end_date
+    FROM drives
+    WHERE car_id = $1 AND start_date < $3 AND end_date > $2
+    UNION ALL
+    SELECT 'charging' AS state, start_date, end_date
+    FROM charging_processes
+    WHERE car_id = $1 AND start_date < $3 AND end_date > $2
+    `,
+    [carId, window.start, window.end],
+  );
+  return rows.map((r) => ({
+    state: r.state,
+    start: r.start_date.toISOString(),
+    end: r.end_date ? r.end_date.toISOString() : null,
+  }));
+}
+
 /** Full usage and sleep roll-up for one car and range. */
 export async function getUsageInsights(
   carId: number,
@@ -69,8 +89,8 @@ export async function getUsageInsights(
 ): Promise<UsageInsights> {
   return cached(`usageInsights:${carId}:${months ?? "all"}`, USAGE_TTL_MS, async () => {
     const window = await getUsageWindow(carId, months);
-    const intervals = await loadIntervals(carId, window);
-    return buildUsageInsights(intervals, {
+    const [states, activity] = await Promise.all([loadIntervals(carId, window), loadActivity(carId, window)]);
+    return buildUsageInsights(overlayActivity(states, activity), {
       start: window.start.toISOString(),
       end: window.end.toISOString(),
     });

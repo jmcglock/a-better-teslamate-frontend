@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import ActivityStrip from "@/components/ActivityStrip";
 import CarCard from "@/components/CarCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import { getDashboardActivity } from "@/lib/db/activity";
 import { listCarCards } from "@/lib/db/cars";
-import { getSettings } from "@/lib/db/settings";
+import { getSettings, type Settings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,7 @@ export default async function DashboardPage() {
     return <EmptyState title="No cars found" detail="Sign in to TeslaMate first." />;
   }
 
-  const activityRes = await safe(getDashboardActivity(cars.map((c) => c.id)));
-  const activity = activityRes.ok ? activityRes.data : {};
-  const currency = process.env.CURRENCY ?? "$";
+  const carIds = cars.map((c) => c.id);
 
   return (
     <div className="space-y-6">
@@ -37,12 +36,18 @@ export default async function DashboardPage() {
         {cars.map((car) => (
           <div key={car.id} className="space-y-4">
             <CarCard initial={car} settings={settings} />
-            {activity[car.id] && (
-              <ActivityStrip activity={activity[car.id]} settings={settings} currency={currency} />
-            )}
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl border border-line bg-panel" />}>
+              <CarActivity carId={car.id} carIds={carIds} settings={settings} />
+            </Suspense>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+async function CarActivity({ carId, carIds, settings }: { carId: number; carIds: number[]; settings: Settings }) {
+  const res = await safe(getDashboardActivity(carIds));
+  if (!res.ok || !res.data[carId]) return null;
+  return <ActivityStrip activity={res.data[carId]} settings={settings} currency={process.env.CURRENCY ?? "$"} />;
 }

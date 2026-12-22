@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Map, Marker, type LngLatBoundsLike } from "maplibre-gl";
 import type { Map as MaplibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import "./mapWorker";
 import { OSM_STYLE } from "./MiniMap";
 import { useChartColors } from "./charts/useChartColors";
 

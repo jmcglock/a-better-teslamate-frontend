@@ -11,6 +11,8 @@ import { sinceMonthsSql } from "./range";
 import { localTs, q } from "./pool";
 
 const STRESS_TTL_MS = 5 * 60_000;
+/** The bucket scan reads every position and takes seconds, so old results are served while it reruns. */
+const SOC_BUCKETS_STALE_MS = 24 * 60 * 60_000;
 
 type SocSampleRow = {
   soc: string | number | null;
@@ -118,7 +120,14 @@ async function getSocBuckets(carId: number, months: number | null): Promise<SocB
       return range === null ? [] : [range];
     });
     return { samples, daily };
-  });
+  }, { staleMs: SOC_BUCKETS_STALE_MS });
+}
+
+/** Fill the slow bucket cache for the default and full ranges, one scan at a time. */
+export async function warmBatteryStress(carIds: number[]): Promise<void> {
+  for (const months of [12, null]) {
+    for (const carId of carIds) await getSocBuckets(carId, months);
+  }
 }
 
 /** SoC samples downsampled to 10-minute buckets, weighted by hours held. */

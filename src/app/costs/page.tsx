@@ -46,6 +46,7 @@ export default async function CostsPage({
   if (!settings) return <DataUnavailable service="database" detail="No settings" />;
 
   const hasData = insights.summary.sessions > 0;
+  const hasPrices = insights.summary.sessionsWithCost > 0;
   const unit = settings.unitOfLength;
   const perDist = (perKm: number | null) => (perKm === null ? null : unit === "mi" ? perKm * KM_PER_MI : perKm);
   const costPer100Summary = perDist(insights.summary.costPer100Km);
@@ -78,6 +79,12 @@ export default async function CostsPage({
         <EmptyState
           title="No charging sessions"
           detail="Plug in and TeslaMate will record sessions here."
+          icon="⚡"
+        />
+      ) : !hasPrices ? (
+        <EmptyState
+          title="No charging prices yet"
+          detail={`${insights.summary.sessions} sessions (${formatEnergy(insights.summary.energyKwh)}) have no cost. Set a price on a geofence or a charge in TeslaMate and costs will show here.`}
           icon="⚡"
         />
       ) : (
