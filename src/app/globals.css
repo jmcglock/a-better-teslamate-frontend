@@ -9,15 +9,19 @@
   --ink-2: #8b8b93;
   --line: #2a2a2e;
   --accent: #e31937;
-  --state-charging: #12c96a;
-  --state-driving: #3b9eff;
-  --state-sentry: #f5a524;
-  --state-idle: #6b6b73;
-  --state-updating: #a78bfa;
-  --chart-blue: #3b9eff;
-  --chart-green: #12c96a;
-  --chart-orange: #f5a524;
-  --chart-violet: #a78bfa;
+  --tone-drive: #4da3ff;
+  --tone-charge-ac: #22c971;
+  --tone-charge-dc: #f5a524;
+  --tone-battery: #2dd4bf;
+  --tone-efficiency: #a78bfa;
+  --tone-cost: #f472b6;
+  --tone-climate: #38bdf8;
+  --tone-regen: #a3e635;
+  --tone-sleep: #818cf8;
+  --tone-offline: #9a9aa3;
+  --tone-good: #22c971;
+  --tone-warn: #f5a524;
+  --tone-bad: #ff6b6b;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur: 280ms;
@@ -34,17 +38,30 @@
     --ink-2: #5c5c66;
     --line: #e4e4e8;
     --accent: #cc0000;
-    --state-charging: #0a9d52;
-    --state-driving: #1a73e8;
-    --state-sentry: #c47a00;
-    --state-idle: #6b6b73;
-    --state-updating: #6d4fd2;
-    --chart-blue: #1a73e8;
-    --chart-green: #0a9d52;
-    --chart-orange: #c47a00;
-    --chart-violet: #6d4fd2;
+    --tone-drive: #155bb8;
+    --tone-charge-ac: #08703b;
+    --tone-charge-dc: #8f5200;
+    --tone-battery: #0b6b62;
+    --tone-efficiency: #6442c8;
+    --tone-cost: #b01f6b;
+    --tone-climate: #066488;
+    --tone-regen: #4a6a08;
+    --tone-sleep: #4a48c4;
+    --tone-offline: #5c5c66;
+    --tone-good: #08703b;
+    --tone-warn: #8f5200;
+    --tone-bad: #b91c1c;
     color-scheme: light;
   }
+}
+
+/* Tones name what a number is about. Each clears 4.5:1 as text on its own tint in both themes. */
+:root {
+  --state-charging: var(--tone-charge-ac);
+  --state-driving: var(--tone-drive);
+  --state-sentry: var(--tone-warn);
+  --state-idle: var(--tone-offline);
+  --state-updating: var(--tone-efficiency);
 }
 
 /* Black line-art logo → light ink on dark UI */
@@ -69,6 +86,19 @@ a:hover .brand-logo {
   --color-ink-2: var(--ink-2);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-drive: var(--tone-drive);
+  --color-charge-ac: var(--tone-charge-ac);
+  --color-charge-dc: var(--tone-charge-dc);
+  --color-battery: var(--tone-battery);
+  --color-efficiency: var(--tone-efficiency);
+  --color-cost: var(--tone-cost);
+  --color-climate: var(--tone-climate);
+  --color-regen: var(--tone-regen);
+  --color-sleep: var(--tone-sleep);
+  --color-offline: var(--tone-offline);
+  --color-good: var(--tone-good);
+  --color-warn: var(--tone-warn);
+  --color-bad: var(--tone-bad);
   --font-sans: var(--font-sans);
   --font-cond: var(--font-cond);
   --font-mono: var(--font-mono);
@@ -138,9 +168,7 @@ body {
 .battery-bar-fill[data-state="online"] { background: color-mix(in oklab, var(--state-driving) 55%, var(--state-idle)); }
 .battery-bar-fill[data-state="asleep"],
 .battery-bar-fill[data-state="offline"],
-.battery-bar-fill[data-state="suspended"] {
-  background: linear-gradient(90deg, var(--state-idle), color-mix(in oklab, var(--ink) 35%, transparent));
-}
+.battery-bar-fill[data-state="suspended"] { background: var(--tone-battery); }
 .battery-bar-fill[data-state="charging"]::after {
   content: "";
   position: absolute;
@@ -194,6 +222,20 @@ body {
     background-color var(--dur-fast) ease,
     transform var(--dur-fast) var(--ease-out);
 }
+@media (max-width: 639px) {
+  .stat-grid > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .chart-grid > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+.history-row {
+  transition: background-color var(--dur-fast) ease;
+}
+.history-row:hover,
 .list-row:hover {
   background: color-mix(in oklab, var(--ink) 5%, transparent);
 }
@@ -207,6 +249,12 @@ body {
 .list-row:hover .list-row-chevron {
   opacity: 1;
   transform: translateX(0);
+}
+
+/* ── Tinted chips and icons; set --tone on the element ── */
+.tone-tint {
+  color: var(--tone);
+  background: color-mix(in oklab, var(--tone) 12%, transparent);
 }
 
 /* ── Flag / badge enter ── */
@@ -326,7 +374,7 @@ body {
 /* ── Live reconnect toast ── */
 .live-toast {
   position: fixed;
-  bottom: 1.25rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 50;
   transform: translateX(-50%) translateY(120%);

@@ -1,3 +1,4 @@
+import StatCard from "@/components/StatCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
@@ -14,16 +15,6 @@ type Search = { car?: string; d?: string; t?: string; soc?: string; reserve?: st
 
 const field = "w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none";
 const card = "rounded-2xl border border-line bg-panel px-4 py-3";
-
-function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "bad" }) {
-  return (
-    <div className={card}>
-      <div className="text-xs uppercase tracking-wide text-ink-2">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "bad" ? "text-accent" : ""}`}>{value}</div>
-      {sub && <div className="text-xs text-ink-2">{sub}</div>}
-    </div>
-  );
-}
 
 export default async function PlannerPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -128,22 +119,25 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
           {plan && (
             <>
               <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat
+                <StatCard
+                  icon="battery"
                   label="Arrival SoC"
                   value={`${Math.round(plan.arrivalSocPct)}%`}
-                  sub={plan.feasible ? `Above ${plan.reservePct}% reserve` : `Below ${plan.reservePct}% reserve`}
-                  tone={plan.feasible ? undefined : "bad"}
+                  detail={plan.feasible ? `Above ${plan.reservePct}% reserve` : `Below ${plan.reservePct}% reserve`}
+                  tone={plan.feasible ? "good" : "bad"}
                 />
-                <Stat label="Energy used" value={formatEnergy(plan.energyKwh)} sub={`${Math.round(plan.usedPct)}% of pack`} />
-                <Stat
+                <StatCard tone="efficiency" icon="leaf" label="Energy used" value={formatEnergy(plan.energyKwh)} detail={`${Math.round(plan.usedPct)}% of pack`} />
+                <StatCard
+                  tone="drive" icon="route"
                   label="Range to reserve"
                   value={formatDistance(plan.rangeToReserveKm, lengthUnit, 0)}
-                  sub={`From ${startSoc}% at ${formatTemp(toCelsius(temp!, tempUnit), tempUnit)}`}
+                  detail={`From ${startSoc}% at ${formatTemp(toCelsius(temp!, tempUnit), tempUnit)}`}
                 />
-                <Stat
+                <StatCard
+                  tone="charge-ac" icon="bolt"
                   label="Start SoC needed"
                   value={plan.requiredStartSocPct > 100 ? ">100%" : `${Math.ceil(plan.requiredStartSocPct)}%`}
-                  sub={plan.requiredStartSocPct > 100 ? "Plan a charging stop" : `To arrive with ${plan.reservePct}%`}
+                  detail={plan.requiredStartSocPct > 100 ? "Plan a charging stop" : `To arrive with ${plan.reservePct}%`}
                 />
               </div>
               <p className="text-sm text-ink-2">

@@ -1,13 +1,15 @@
+import StatCard from "@/components/StatCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DataUnavailable from "@/components/DataUnavailable";
 import RouteMap from "@/components/LazyRouteMap";
 import DriveCharts from "@/components/charts/DriveCharts";
-import { getDrive } from "@/lib/db/drives";
+import { efficiencyNote, efficiencyTone } from "@/lib/tone";
+import { getDrive, getEfficiencyMedians } from "@/lib/db/drives";
 import { getSettings } from "@/lib/db/settings";
 import { safe } from "@/lib/db/pool";
 import {
-  formatDistance, formatDuration, formatEfficiency, formatElevation, formatSpeed, formatTemp, kmToUnit,
+  formatDistance, formatDuration, formatEfficiency, formatElevation, formatPower, formatSpeed, formatTemp, kmToUnit, shortPlace,
 } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +18,11 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
 
-  const res = await safe(Promise.all([getDrive(id), getSettings()]));
+  const res = await safe(Promise.all([getDrive(id), getSettings(), getEfficiencyMedians()]));
   if (!res.ok) return <DataUnavailable service="database" detail={res.error} />;
-  const [drive, settings] = res.data;
+  const [drive, settings, medians] = res.data;
   if (!drive) notFound();
+  const median = drive.carId === null ? null : medians[drive.carId] ?? null;
 
   const speedData = drive.points.map((p) => ({
     t: p.t, v: p.speed === null ? null : Math.round(kmToUnit(p.speed, settings.unitOfLength)),
@@ -47,7 +50,7 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            {drive.startLabel} → {drive.endLabel}
+            {shortPlace(drive.startLabel)} → {shortPlace(drive.endLabel)}
           </h1>
           <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
             {new Date(drive.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
@@ -81,32 +84,28 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4 text-sm sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        <div><dt className="text-xs text-ink-2">Distance</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatDistance(drive.distanceKm, settings.unitOfLength)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Duration</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatDuration(drive.durationMin)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Efficiency</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatEfficiency(drive.efficiencyWhPerKm, settings.unitOfLength)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Avg speed</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatSpeed(avgSpeed, settings.unitOfLength)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Max speed</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatSpeed(drive.speedMaxKmh, settings.unitOfLength)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Outside</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatTemp(drive.outsideTempAvgC, settings.unitOfTemperature)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Cabin</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatTemp(drive.insideTempAvgC, settings.unitOfTemperature)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Peak power</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{drive.powerMaxKw === null ? "–" : `${drive.powerMaxKw} kW`}</dd></div>
-        <div><dt className="text-xs text-ink-2">Peak regen</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{drive.powerMinKw === null ? "–" : `${drive.powerMinKw} kW`}</dd></div>
-        <div><dt className="text-xs text-ink-2">Ascent</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatElevation(drive.ascentM, settings.unitOfLength)}</dd></div>
-        <div><dt className="text-xs text-ink-2">Descent</dt><dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">{formatElevation(drive.descentM, settings.unitOfLength)}</dd></div>
-        <div>
-          <dt className="text-xs text-ink-2">Rated range</dt>
-          <dd className="font-[family-name:var(--font-cond)] text-lg font-semibold">
-            {drive.startRatedRangeKm === null && drive.endRatedRangeKm === null
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <StatCard tone="drive" icon="route" label="Distance" value={formatDistance(drive.distanceKm, settings.unitOfLength)} detail={formatDuration(drive.durationMin)} />
+        <StatCard
+          tone={efficiencyTone(drive.efficiencyWhPerKm, median) ?? "efficiency"} icon="leaf" label="Efficiency"
+          value={formatEfficiency(drive.efficiencyWhPerKm, settings.unitOfLength)}
+          detail={efficiencyNote(drive.efficiencyWhPerKm, median)}
+        />
+        <StatCard tone="drive" icon="gauge" label="Avg speed" value={formatSpeed(avgSpeed, settings.unitOfLength)} detail={`max ${formatSpeed(drive.speedMaxKmh, settings.unitOfLength)}`} />
+        <StatCard
+          tone="battery" icon="battery" label="Rated range"
+          value={
+            drive.startRatedRangeKm === null && drive.endRatedRangeKm === null
               ? "–"
-              : `${formatDistance(drive.startRatedRangeKm, settings.unitOfLength, 0)} → ${formatDistance(drive.endRatedRangeKm, settings.unitOfLength, 0)}`}
-          </dd>
-          {rangeGained !== null && (
-            <p className="text-[11px] text-ink-2">
-              Δ {formatDistance(Math.abs(rangeGained), settings.unitOfLength, 1)} {rangeGained > 0 ? "gained" : "used"}
-            </p>
-          )}
-        </div>
-      </dl>
+              : `${formatDistance(drive.startRatedRangeKm, settings.unitOfLength, 0)} → ${formatDistance(drive.endRatedRangeKm, settings.unitOfLength, 0)}`
+          }
+          detail={rangeGained === null ? undefined : `${formatDistance(Math.abs(rangeGained), settings.unitOfLength, 1)} ${rangeGained > 0 ? "gained" : "used"}`}
+        />
+        <StatCard tone="climate" icon="thermometer" label="Outside" value={formatTemp(drive.outsideTempAvgC, settings.unitOfTemperature)} detail={`cabin ${formatTemp(drive.insideTempAvgC, settings.unitOfTemperature)}`} />
+        <StatCard tone="efficiency" icon="bolt" label="Peak power" value={formatPower(drive.powerMaxKw)} />
+        <StatCard tone="regen" icon="bolt" label="Peak regen" value={formatPower(drive.powerMinKw)} />
+        <StatCard tone="climate" icon="chart" label="Ascent" value={formatElevation(drive.ascentM, settings.unitOfLength)} detail={`descent ${formatElevation(drive.descentM, settings.unitOfLength)}`} />
+      </div>
 
       <RouteMap points={drive.points} />
 

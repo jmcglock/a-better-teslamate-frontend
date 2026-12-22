@@ -2,7 +2,9 @@ const STATE_COLOR: Record<string, string> = {
   charging: "var(--state-charging)",
   driving: "var(--state-driving)",
   updating: "var(--state-updating)",
-  online: "var(--state-driving)",
+  online: "var(--tone-battery)",
+  asleep: "var(--tone-sleep)",
+  suspended: "var(--tone-sleep)",
 };
 
 const STATE_LABEL: Record<string, string> = {

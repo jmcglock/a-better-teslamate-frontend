@@ -19,7 +19,7 @@ export default function FilterPills({
             key={option.key}
             href={hrefFor(option.key)}
             aria-current={on ? "page" : undefined}
-            className={`pressable relative rounded-full px-3 py-1 text-sm ${
+            className={`pressable relative inline-flex min-h-9 items-center rounded-full px-3.5 text-sm pointer-coarse:min-h-11 ${
               on ? "bg-accent text-white" : "border border-line text-ink-2 hover:text-ink"
             }`}
           >

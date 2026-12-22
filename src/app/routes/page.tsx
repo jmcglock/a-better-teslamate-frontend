@@ -1,3 +1,5 @@
+import Chip from "@/components/Chip";
+import StatCard from "@/components/StatCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
@@ -19,6 +21,7 @@ import {
   formatDuration,
   formatEfficiency,
   formatPct,
+  shortPlace,
   type LengthUnit,
 } from "@/lib/format";
 import type { RouteOutlier, RouteOutlierMetric } from "@/lib/recurringRoutes";
@@ -67,15 +70,12 @@ function OutlierRow({
   unit: LengthUnit;
   currency: string;
 }) {
-  const tone = outlier.direction === "high" ? "var(--state-sentry)" : "var(--state-charging)";
+  const tone = outlier.direction === "high" ? "warn" : "drive";
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <span
-        className="rounded-full px-2 py-0.5 text-xs font-medium"
-        style={{ color: tone, background: `color-mix(in oklab, ${tone} 18%, transparent)` }}
-      >
+      <Chip tone={tone}>
         {outlier.direction === "high" ? "▲" : "▼"} {outlier.deviationPct}%
-      </span>
+      </Chip>
       <span className="font-medium">{METRIC_LABELS[outlier.metric]}</span>
       <span>{formatMetric(outlier.metric, outlier.value, unit, currency)}</span>
       <span className="text-ink-2">
@@ -144,48 +144,40 @@ export default async function RecurringRoutesPage({
         />
       ) : (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Recurring routes</div>
-              <div className="text-lg font-semibold">{routes.summary.routes}</div>
-              <div className="text-xs text-ink-2">
-                {routes.summary.matchedDrives} of {routes.summary.drives} drives
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Commute candidates</div>
-              <div className="text-lg font-semibold">{routes.summary.commuteRoutes}</div>
-              <div className="text-xs text-ink-2">mostly weekday routes</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Outlier drives</div>
-              <div className="text-lg font-semibold">{routes.summary.outlierDrives}</div>
-              <div className="text-xs text-ink-2">
-                {formatPct(routes.summary.outlierSharePct ?? 0)} of recurring drives
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Cost basis</div>
-              <div className="text-lg font-semibold">
-                {routes.costRate === null ? "–" : formatCost(routes.costRate, currency)}
-              </div>
-              <div className="text-xs text-ink-2">
-                {routes.costRate === null ? "no priced charging" : "avg charging rate / kWh"}
-              </div>
-            </div>
+          <div className="stat-grid mb-4 grid grid-cols-2 gap-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
+            <StatCard
+              tone="drive" icon="route" label="Recurring routes"
+              value={routes.summary.routes}
+              detail={<>{routes.summary.matchedDrives} of {routes.summary.drives} drives</>}
+            />
+            <StatCard
+              tone="drive" icon="car" label="Commute candidates"
+              value={routes.summary.commuteRoutes}
+              detail={<>mostly weekday routes</>}
+            />
+            <StatCard
+              tone="warn" icon="chart" label="Outlier drives"
+              value={routes.summary.outlierDrives}
+              detail={<>{formatPct(routes.summary.outlierSharePct ?? 0)} of recurring drives</>}
+            />
+            {routes.costRate !== null && (
+              <StatCard
+                tone="cost" icon="coin" label="Cost basis"
+                value={formatCost(routes.costRate, currency)}
+                detail="avg charging rate / kWh"
+              />
+            )}
           </div>
 
           <ul className="space-y-4">
             {routes.routes.map((route) => (
               <li key={route.key} className="rounded-2xl border border-line bg-panel px-4 py-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
-                    {route.startLabel} → {route.endLabel}
+                  <h2 className="w-full text-base font-semibold sm:w-auto sm:min-w-0 sm:flex-1">
+                    {shortPlace(route.startLabel)} → {shortPlace(route.endLabel)}
                   </h2>
                   {route.isCommute && (
-                    <span className="rounded-full bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] px-2 py-0.5 text-xs font-medium text-accent">
-                      Commute
-                    </span>
+                    <Chip tone="drive">Commute</Chip>
                   )}
                   <span className="text-sm text-ink-2">{route.count} drives</span>
                   <span className="text-xs text-ink-2">last {shortDate(route.lastDriveAt)}</span>
@@ -206,12 +198,14 @@ export default async function RecurringRoutesPage({
                       {formatEfficiency(route.avgEfficiencyWhPerKm, settings.unitOfLength)}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-ink-2">Avg cost / drive</dt>
-                    <dd className="font-medium">
-                      {route.avgCost === null ? "–" : formatCost(route.avgCost, currency)}
-                    </dd>
-                  </div>
+                  {routes.costRate !== null && (
+                    <div>
+                      <dt className="text-xs uppercase tracking-wide text-ink-2">Avg cost / drive</dt>
+                      <dd className="font-medium">
+                        {route.avgCost === null ? "–" : formatCost(route.avgCost, currency)}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
                 <p className="mt-2 text-xs text-ink-2">
@@ -225,11 +219,11 @@ export default async function RecurringRoutesPage({
                   {route.outliers.length === 0 ? (
                     <p className="text-xs text-ink-2">No outliers — this route is consistent.</p>
                   ) : (
-                    <>
-                      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-2">
+                    <details>
+                      <summary className="cursor-pointer py-1.5 text-sm font-medium text-ink-2 hover:text-ink">
                         Flagged drives ({route.outlierDrives})
-                      </p>
-                      <ul className="space-y-1.5">
+                      </summary>
+                      <ul className="mt-2 space-y-1.5">
                         {route.outliers.map((outlier) => (
                           <OutlierRow
                             key={`${outlier.driveId}-${outlier.metric}`}
@@ -239,7 +233,7 @@ export default async function RecurringRoutesPage({
                           />
                         ))}
                       </ul>
-                    </>
+                    </details>
                   )}
                 </div>
               </li>

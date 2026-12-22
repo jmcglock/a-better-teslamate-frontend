@@ -120,3 +120,11 @@ export function formatElevation(m: number | null, unit: LengthUnit): string {
   if (unit === "mi") return `${Math.round(m * 3.28084)} ft`;
   return `${Math.round(m)} m`;
 }
+
+/** "12, Main Street, Town, County, State, Zip, Country" → "12 Main Street, Town". Short labels stay as they are. */
+export function shortPlace(label: string): string {
+  const parts = label.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= 2) return label;
+  if (/^\d+\w?$/.test(parts[0])) return `${parts[0]} ${parts[1]}, ${parts[2]}`;
+  return `${parts[0]}, ${parts[1]}`;
+}

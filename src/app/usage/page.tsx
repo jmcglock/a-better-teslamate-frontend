@@ -1,3 +1,4 @@
+import StatCard from "@/components/StatCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
@@ -21,12 +22,12 @@ export const dynamic = "force-dynamic";
 const STATE_META: Record<UsageState, { label: string; color: string }> = {
   driving: { label: "Driving", color: "var(--state-driving)" },
   charging: { label: "Charging", color: "var(--state-charging)" },
-  asleep: { label: "Asleep", color: "var(--state-idle)" },
+  asleep: { label: "Asleep", color: "var(--tone-sleep)" },
   online: {
     label: "Online",
-    color: "color-mix(in oklab, var(--state-driving) 55%, var(--state-idle))",
+    color: "var(--tone-battery)",
   },
-  offline: { label: "Offline", color: "var(--state-sentry)" },
+  offline: { label: "Offline", color: "var(--tone-offline)" },
   updating: { label: "Updating", color: "var(--state-updating)" },
 };
 
@@ -100,50 +101,32 @@ export default async function UsagePage({
             {car.name} · {statsRangeLabel(range)} · {insights.days.toFixed(0)} days logged
           </p>
 
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Asleep</div>
-              <div className="text-lg font-semibold">{hoursLabel(asleep?.hours ?? 0)}</div>
-              <div className="text-xs text-ink-2">{formatPct(asleep?.pct ?? 0)} of logged time</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Driving</div>
-              <div className="text-lg font-semibold">{hoursLabel(driving?.hours ?? 0)}</div>
-              <div className="text-xs text-ink-2">{formatPct(driving?.pct ?? 0)} of logged time</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Awake, not driving</div>
-              <div className="text-lg font-semibold">{hoursLabel(insights.awakeNotDrivingHours)}</div>
-              <div className="text-xs text-ink-2">
-                {insights.awakeNotDrivingPct === null
-                  ? "no awake time"
-                  : `${formatPct(insights.awakeNotDrivingPct)} of awake time`}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Wakeups / day</div>
-              <div className="text-lg font-semibold">
-                {insights.wakeupsPerDay === null ? "–" : insights.wakeupsPerDay.toFixed(2)}
-              </div>
-              <div className="text-xs text-ink-2">{insights.wakeups} wakeups total</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Longest sleep</div>
-              <div className="text-lg font-semibold">
-                {insights.longestSleepHours === null ? "–" : hoursLabel(insights.longestSleepHours)}
-              </div>
-              <div className="text-xs text-ink-2">
-                {insights.longestSleepStart
-                  ? new Date(insights.longestSleepStart).toLocaleString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hourCycle: "h23",
-                    })
-                  : "no sleep recorded"}
-              </div>
-            </div>
+          <div className="stat-grid mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <StatCard
+              tone="sleep" icon="moon" label="Asleep"
+              value={hoursLabel(asleep?.hours ?? 0)}
+              detail={<>{formatPct(asleep?.pct ?? 0)} of logged time</>}
+            />
+            <StatCard
+              tone="drive" icon="car" label="Driving"
+              value={hoursLabel(driving?.hours ?? 0)}
+              detail={<>{formatPct(driving?.pct ?? 0)} of logged time</>}
+            />
+            <StatCard
+              tone="battery" icon="clock" label="Awake, not driving"
+              value={hoursLabel(insights.awakeNotDrivingHours)}
+              detail={insights.awakeNotDrivingPct === null ? "no awake time" : `${formatPct(insights.awakeNotDrivingPct)} of awake time`}
+            />
+            <StatCard
+              tone="cost" icon="clock" label="Wakeups / day"
+              value={insights.wakeupsPerDay === null ? "–" : insights.wakeupsPerDay.toFixed(2)}
+              detail={<>{insights.wakeups} wakeups total</>}
+            />
+            <StatCard
+              tone="sleep" icon="moon" label="Longest sleep"
+              value={insights.longestSleepHours === null ? "–" : hoursLabel(insights.longestSleepHours)}
+              detail={insights.longestSleepStart ? new Date(insights.longestSleepStart).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", }) : "no sleep recorded"}
+            />
           </div>
 
           <section className="mb-6">
@@ -184,7 +167,7 @@ export default async function UsagePage({
               title="Monthly asleep time"
               unit="h"
               data={asleepData}
-              color="var(--state-idle)"
+              color="var(--tone-sleep)"
               valueMode="hours"
               valueSuffix=""
             />
@@ -192,7 +175,7 @@ export default async function UsagePage({
               title="Monthly wakeups per day"
               unit="/day"
               data={wakeupData}
-              color="var(--state-sentry)"
+              color="var(--tone-cost)"
               valueDecimals={2}
               valueSuffix=""
             />

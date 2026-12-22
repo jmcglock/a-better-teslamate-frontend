@@ -17,7 +17,7 @@ export type HealthForecastOverlay = {
 
 type Row = { t: number; v?: number | null; fit?: number; range?: [number, number] };
 
-const fmtMonth = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+const fmtMonth = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
 
 export default function BatteryHealthChart({
   title,
@@ -58,16 +58,16 @@ export default function BatteryHealthChart({
         </span>
         <span className="flex gap-3 text-xs font-normal text-ink-2">
           <span><span className="mr-1 inline-block h-0.5 w-3 align-middle" style={{ background: color }} />Observed</span>
-          <span><span className="mr-1 inline-block w-3 border-t border-dashed align-middle" style={{ borderColor: chartColor.blue }} />Trend</span>
-          <span><span className="mr-1 inline-block h-2 w-3 align-middle opacity-30" style={{ background: chartColor.blue }} />95% range</span>
+          <span><span className="mr-1 inline-block w-3 border-t border-dashed align-middle" style={{ borderColor: chartColor.efficiency }} />Trend</span>
+          <span><span className="mr-1 inline-block h-2 w-3 align-middle opacity-30" style={{ background: chartColor.efficiency }} />95% range</span>
         </span>
       </figcaption>
       <ResponsiveContainer width="100%" height={260} debounce={50}>
-        <ComposedChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
+        <ComposedChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={chartColor.line} vertical={false} />
           <XAxis
             dataKey="t" type="number" domain={["dataMin", "dataMax"]} scale="time"
-            tickFormatter={fmtMonth} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }}
+            ticks={data.map((p) => p.t)} tickFormatter={fmtMonth} minTickGap={32} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }}
           />
           <YAxis domain={["auto", "auto"]} tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={false} width={46} />
           <Tooltip
@@ -80,22 +80,22 @@ export default function BatteryHealthChart({
             contentStyle={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 6, color: "var(--ink)" }}
           />
           <Area
-            dataKey="range" name="range" stroke="none" fill={chartColor.blue} fillOpacity={0.15}
+            dataKey="range" name="range" stroke="none" fill={chartColor.efficiency} fillOpacity={0.15}
             connectNulls isAnimationActive={false} activeDot={false}
           />
           <Line
-            dataKey="fit" name="fit" stroke={chartColor.blue} strokeWidth={1.5} strokeDasharray="5 4"
+            dataKey="fit" name="fit" stroke={chartColor.efficiency} strokeWidth={1.5} strokeDasharray="5 4"
             dot={false} connectNulls isAnimationActive={false}
           />
           <Line
             dataKey="v" name="v" stroke={color} strokeWidth={2} dot={false} connectNulls isAnimationActive={false}
           />
           <ReferenceLine
-            y={forecast.target} stroke={chartColor.orange} strokeDasharray="3 3"
-            label={{ value: forecast.targetLabel, position: "insideTopLeft", fill: chartColor.orange, fontSize: 11 }}
+            y={forecast.target} stroke={chartColor.warn} strokeDasharray="3 3"
+            label={{ value: forecast.targetLabel, position: "insideTopLeft", fill: chartColor.warn, fontSize: 11 }}
           />
           {forecast.projectedAt !== null && (
-            <ReferenceLine x={forecast.projectedAt} stroke={chartColor.orange} strokeOpacity={0.6} />
+            <ReferenceLine x={forecast.projectedAt} stroke={chartColor.warn} strokeOpacity={0.6} />
           )}
         </ComposedChart>
       </ResponsiveContainer>

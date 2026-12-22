@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import Icon, { type IconName } from "./Icon";
 import { activeHref, groups, vehicle } from "@/lib/nav";
+
+const bottomLinks: { href: string; label: string; icon: IconName }[] = [
+  { href: vehicle.href, label: vehicle.label, icon: "car" },
+  { href: "/drives", label: "Drives", icon: "route" },
+  { href: "/charges", label: "Charges", icon: "bolt" },
+  { href: "/stats", label: "Stats", icon: "chart" },
+];
 
 const pill = "pressable shrink-0 rounded-full px-3 py-1.5 text-sm";
 const activePill =
@@ -31,7 +39,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -68,122 +76,137 @@ export default function Nav() {
   }, [openGroup, mobileOpen]);
 
   return (
-    <header
-      className={`site-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-xl ${
-        scrolled ? "is-scrolled" : ""
-      }`}
-    >
-      <nav ref={navRef} className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="pressable mr-3 flex shrink-0 items-center gap-2.5 leading-tight">
-          <img src="/logo.png" alt="" width={32} height={32} className="brand-logo h-8 w-8 shrink-0" />
-          <span className="hidden flex-col sm:flex">
-            <span className="font-[family-name:var(--font-cond)] text-sm font-semibold tracking-[0.14em] text-ink">
-              A BETTER TESLAMATE
+    <div ref={navRef} className="contents">
+      <header
+        className={`site-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-xl ${
+          scrolled ? "is-scrolled" : ""
+        }`}
+      >
+        <nav aria-label="Main" className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="pressable mr-3 flex shrink-0 items-center gap-2.5 leading-tight">
+            <img src="/logo.png" alt="" width={32} height={32} className="brand-logo h-8 w-8 shrink-0" />
+            <span className="flex flex-col">
+              <span className="font-[family-name:var(--font-cond)] text-sm font-semibold tracking-[0.14em] text-ink">
+                A BETTER TESLAMATE
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.22em] text-ink-2">Dashboard</span>
             </span>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-ink-2">Dashboard</span>
-          </span>
-        </Link>
-
-        <div className="ml-auto hidden items-center gap-1.5 md:flex">
-          <Link
-            href={vehicle.href}
-            className={`${pill} ${current === vehicle.href ? activePill : idlePill}`}
-            aria-current={current === vehicle.href ? "page" : undefined}
-          >
-            {vehicle.label}
           </Link>
-          {groups.map((group) => {
-            const groupActive = group.links.some((l) => l.href === current);
-            const open = openGroup === group.label;
-            return (
-              <div key={group.label} className="relative">
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-haspopup="menu"
-                  onClick={() => setOpenGroup(open ? null : group.label)}
-                  className={`${pill} inline-flex items-center gap-1.5 ${groupActive ? activePill : idlePill}`}
-                >
-                  {group.label}
-                  <Chevron open={open} />
-                </button>
-                {open && (
-                  <div
-                    role="menu"
-                    className="absolute right-0 top-full z-50 mt-2 min-w-44 rounded-2xl border border-line bg-panel p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
-                  >
-                    {group.links.map(({ href, label }) => {
-                      const active = href === current;
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          role="menuitem"
-                          aria-current={active ? "page" : undefined}
-                          className={`pressable block rounded-xl px-3 py-2 text-sm ${
-                            active ? "bg-accent text-white" : idlePill
-                          }`}
-                        >
-                          {label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
 
-        <button
-          type="button"
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMobileOpen((v) => !v)}
-          className={`${pill} ml-auto inline-flex items-center gap-2 md:hidden ${idlePill}`}
-        >
-          <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
-            {mobileOpen ? (
-              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" strokeLinecap="round" />
-            ) : (
-              <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" strokeLinecap="round" />
-            )}
-          </svg>
-          Menu
-        </button>
-
-        {mobileOpen && (
-          <div className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-panel px-4 pb-5 pt-3 shadow-[0_12px_32px_rgba(0,0,0,0.35)] md:hidden">
+          <div className="ml-auto hidden items-center gap-1.5 md:flex">
             <Link
               href={vehicle.href}
-              className={`pressable mb-3 block rounded-xl px-3 py-2 text-sm ${
-                current === vehicle.href ? "bg-accent text-white" : idlePill
-              }`}
+              className={`${pill} ${current === vehicle.href ? activePill : idlePill}`}
+              aria-current={current === vehicle.href ? "page" : undefined}
             >
               {vehicle.label}
             </Link>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-              {groups.map((group) => (
-                <div key={group.label}>
-                  <div className="px-3 pb-1 text-[10px] uppercase tracking-[0.22em] text-ink-2">{group.label}</div>
-                  {group.links.map(({ href, label }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={href === current ? "page" : undefined}
-                      className={`pressable block rounded-xl px-3 py-2 text-sm ${
-                        href === current ? "bg-accent text-white" : idlePill
-                      }`}
+            {groups.map((group) => {
+              const groupActive = group.links.some((l) => l.href === current);
+              const open = openGroup === group.label;
+              return (
+                <div key={group.label} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-haspopup="menu"
+                    onClick={() => setOpenGroup(open ? null : group.label)}
+                    className={`${pill} inline-flex items-center gap-1.5 ${groupActive ? activePill : idlePill}`}
+                  >
+                    {group.label}
+                    <Chevron open={open} />
+                  </button>
+                  {open && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full z-50 mt-2 min-w-44 rounded-2xl border border-line bg-panel p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
                     >
-                      {label}
-                    </Link>
-                  ))}
+                      {group.links.map(({ href, label }) => {
+                        const active = href === current;
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            role="menuitem"
+                            aria-current={active ? "page" : undefined}
+                            className={`pressable block rounded-xl px-3 py-2 text-sm ${
+                              active ? "bg-accent text-white" : idlePill
+                            }`}
+                          >
+                            {label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
+
+        </nav>
+      </header>
+
+      {mobileOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-t-2xl border-t border-line bg-panel px-4 pb-5 pt-4 shadow-[0_-12px_32px_rgba(0,0,0,0.35)] md:hidden"
+        >
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {groups.map((group) => (
+              <div key={group.label}>
+                <div className="px-3 pb-1 text-xs text-ink-2">{group.label}</div>
+                {group.links.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={href === current ? "page" : undefined}
+                    className={`pressable flex min-h-11 items-center rounded-xl px-3 text-sm ${
+                      href === current ? "bg-accent text-white" : idlePill
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <nav
+        aria-label="Primary"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {bottomLinks.map(({ href, label, icon }) => {
+          const on = href === current && !mobileOpen;
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMobileOpen(false)}
+              aria-current={href === current ? "page" : undefined}
+              className={`flex h-14 flex-col items-center justify-center gap-1 text-[11px] ${on ? "font-medium text-ink" : "text-ink-2"}`}
+            >
+              <span className={on ? "text-accent" : undefined}><Icon name={icon} className="h-5 w-5" /></span>
+              {label}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMobileOpen((v) => !v)}
+          className={`flex h-14 flex-col items-center justify-center gap-1 text-[11px] ${
+            mobileOpen || !bottomLinks.some((l) => l.href === current) ? "font-medium text-ink" : "text-ink-2"
+          }`}
+        >
+          <Icon name={mobileOpen ? "close" : "menu"} className="h-5 w-5" />
+          {mobileOpen ? "Close" : "More"}
+        </button>
       </nav>
-    </header>
+    </div>
   );
 }

@@ -15,7 +15,7 @@ export type DriveRow = {
   ascent: string | number | null; descent: string | number | null;
   start_rated_range_km: string | null; end_rated_range_km: string | null;
   efficiency: string | number | null;
-  car_name: string | null;
+  car_id?: number; car_name: string | null;
 };
 
 export type DriveListItem = {
@@ -28,6 +28,7 @@ export type DriveListItem = {
   startRatedRangeKm: number | null; endRatedRangeKm: number | null;
   /** Wh/km when computable, else null */
   efficiencyWhPerKm: number | null;
+  carId: number | null;
   carName: string;
 };
 
@@ -133,6 +134,7 @@ export function mapDriveRow(r: DriveRow): DriveListItem {
     startRatedRangeKm: num(r.start_rated_range_km),
     endRatedRangeKm: num(r.end_rated_range_km),
     efficiencyWhPerKm: driveEfficiencyWhPerKm(rangeUsedKm, distanceKm, carEff),
+    carId: r.car_id ?? null,
     carName: r.car_name ?? "Car",
   };
 }
@@ -155,7 +157,7 @@ const DRIVE_SELECT = `
          (d.start_rated_range_km - d.end_rated_range_km) AS range_used_km,
          d.outside_temp_avg, d.inside_temp_avg, d.power_max, d.power_min,
          d.ascent, d.descent, d.start_rated_range_km, d.end_rated_range_km,
-         c.efficiency, c.name AS car_name,
+         c.efficiency, d.car_id, c.name AS car_name,
          COALESCE(gs.name, sa.city, sa.display_name) AS start_label,
          COALESCE(ge.name, ea.city, ea.display_name) AS end_label
   FROM drives d
@@ -190,6 +192,29 @@ export async function listDrives(
       params,
     );
     return { items: rows.slice(0, pageSize).map(mapDriveRow), hasMore: rows.length > pageSize };
+  });
+}
+
+/** Median Wh/km per car over the last 12 months, the yardstick for grading single drives. */
+export async function getEfficiencyMedians(): Promise<Record<number, number>> {
+  return cached("driveEfficiencyMedians", 60 * 60_000, async () => {
+    const rows = await q<{ car_id: number; median: string | number | null }>(
+      `SELECT d.car_id,
+              percentile_cont(0.5) WITHIN GROUP (
+                ORDER BY (d.start_rated_range_km - d.end_rated_range_km) * c.efficiency * 1000 / d.distance
+              ) AS median
+       FROM drives d
+       JOIN cars c ON c.id = d.car_id
+       WHERE d.distance > 1
+         AND d.start_rated_range_km > d.end_rated_range_km
+         AND c.efficiency > 0
+         AND d.start_date > (now() AT TIME ZONE 'UTC') - interval '12 months'
+       GROUP BY d.car_id`,
+    );
+    return Object.fromEntries(rows.flatMap((r) => {
+      const median = num(r.median);
+      return median === null ? [] : [[r.car_id, median]];
+    }));
   });
 }
 

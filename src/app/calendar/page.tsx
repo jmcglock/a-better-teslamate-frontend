@@ -17,8 +17,11 @@ const shadesOf = (color: string) => [
   "var(--line)",
   ...[35, 60, 85, 100].map((pct) => `color-mix(in oklab, var(${color}) ${pct}%, var(--line))`),
 ];
-const DRIVE_SHADES = shadesOf("--chart-blue");
-const CHARGE_SHADES = shadesOf("--chart-green");
+const DRIVE_SHADES = shadesOf("--tone-drive");
+const CHARGE_SHADES = shadesOf("--tone-charge-ac");
+
+const monthName = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 
 type CalendarDay = { date: string; count: number; energyKwh: number | null };
 
@@ -111,35 +114,56 @@ export default async function CalendarPage({
           {metric === "charges" ? ` · ${formatEnergy(totalEnergy)}` : ""}
         </p>
       )}
-      <div className="overflow-x-auto">
-        <div
-          role="img"
-          aria-label={`Daily ${metric} heatmap`}
-          className="inline-grid gap-[3px]"
-          style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
-        >
-          {weeks.map((w, wi) => (
-            <div key={wi} className="grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 12px)" }}>
-              {Array.from({ length: 7 }).map((_, di) => {
-                const date = w.find((d) => new Date(d + "T00:00:00Z").getUTCDay() === di);
-                if (!date) return <div key={di} className="h-3 w-3" />;
-                const info = byDate.get(date);
-                const count = info?.count ?? 0;
-                const detail =
-                  info?.energyKwh != null && count > 0 ? ` · ${formatEnergy(info.energyKwh)}` : "";
-                const noun = metric === "drives" ? "drive" : "charge";
-                return (
-                  <div
-                    key={di}
-                    title={`${date}: ${count} ${noun}${count === 1 ? "" : "s"}${detail}`}
-                    className="h-3 w-3 rounded-sm"
-                    style={{ background: color(count) }}
-                  />
-                );
-              })}
+      <div className="rounded-2xl border border-line bg-panel p-4">
+        {/* The reversed row makes narrow screens open scrolled to the newest weeks. */}
+        <div className="flex flex-row-reverse overflow-x-auto">
+          <div className="mr-auto flex shrink-0 gap-2">
+            <div aria-hidden className="grid gap-[3px] pt-5 text-[10px] leading-[14px] text-ink-2" style={{ gridTemplateRows: "repeat(7, 14px)" }}>
+              {["", "Mon", "", "Wed", "", "Fri", ""].map((d, i) => <span key={i}>{d}</span>)}
             </div>
-          ))}
+            <div>
+              <div aria-hidden className="grid h-5 gap-[3px] text-[10px] text-ink-2" style={{ gridTemplateColumns: `repeat(${weeks.length}, 14px)` }}>
+                {weeks.map((w, wi) => {
+                  const first = w.find((d) => d.endsWith("-01"));
+                  return <span key={wi} className="whitespace-nowrap">{first ? monthName(first) : ""}</span>;
+                })}
+              </div>
+              <div
+                role="img"
+                aria-label={`Daily ${metric} heatmap`}
+                className="grid gap-[3px]"
+                style={{ gridTemplateColumns: `repeat(${weeks.length}, 14px)` }}
+              >
+                {weeks.map((w, wi) => (
+                  <div key={wi} className="grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 14px)" }}>
+                    {Array.from({ length: 7 }).map((_, di) => {
+                      const date = w.find((d) => new Date(d + "T00:00:00Z").getUTCDay() === di);
+                      if (!date) return <div key={di} />;
+                      const info = byDate.get(date);
+                      const count = info?.count ?? 0;
+                      const detail =
+                        info?.energyKwh != null && count > 0 ? ` · ${formatEnergy(info.energyKwh)}` : "";
+                      const noun = metric === "drives" ? "drive" : "charge";
+                      return (
+                        <div
+                          key={di}
+                          title={`${date}: ${count} ${noun}${count === 1 ? "" : "s"}${detail}`}
+                          className="rounded-[3px]"
+                          style={{ background: color(count) }}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-2">
+          None
+          {shades.map((shade) => <span key={shade} aria-hidden className="h-3 w-3 rounded-[3px]" style={{ background: shade }} />)}
+          {max} a day
+        </p>
       </div>
     </div>
   );

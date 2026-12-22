@@ -4,6 +4,7 @@ import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
 import PageHeader from "@/components/PageHeader";
+import SectionTabs from "@/components/SectionTabs";
 import OdometerMilestones from "@/components/OdometerMilestones";
 import StatsCharts from "@/components/charts/StatsCharts";
 import TripInsights from "@/components/charts/TripInsights";
@@ -78,7 +79,7 @@ export default async function StatsPage({
           <>
             <a
               href={historyHref("/api/export/all", { car: carForLinks, range: exportRange })}
-              className="pressable rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
+              className="pressable whitespace-nowrap rounded-full border border-line px-3 py-1 text-sm text-ink-2 hover:text-ink"
             >
               Export all
             </a>
@@ -100,6 +101,7 @@ export default async function StatsPage({
           />
         </div>
       </PageHeader>
+      <SectionTabs />
       {cars.length === 1 && (
         <p className="mb-3 text-sm text-ink-2">{car.name}</p>
       )}

@@ -12,8 +12,8 @@ export default function RouteMap({ points }: { points: { lat: number | null; lon
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MaplibreMap | null>(null);
   const c = useChartColors();
-  const color = useRef(c.blue);
-  color.current = c.blue;
+  const color = useRef(c.drive);
+  color.current = c.drive;
 
   const coords = useMemo(
     () => points.flatMap((p) => (p.lat === null || p.lon === null ? [] : [[p.lon, p.lat] as [number, number]])),
@@ -64,8 +64,8 @@ export default function RouteMap({ points }: { points: { lat: number | null; lon
   // Track theme changes without recreating the map.
   useEffect(() => {
     const m = map.current;
-    if (m && m.getLayer("route")) m.setPaintProperty("route", "line-color", c.blue);
-  }, [c.blue]);
+    if (m && m.getLayer("route")) m.setPaintProperty("route", "line-color", c.drive);
+  }, [c.drive]);
 
   return <div ref={el} className="h-72 w-full overflow-hidden rounded-2xl border border-line" />;
 }

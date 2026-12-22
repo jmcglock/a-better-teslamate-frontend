@@ -1,3 +1,5 @@
+import SectionTabs from "@/components/SectionTabs";
+import StatCard from "@/components/StatCard";
 import BatteryHealthChart from "@/components/charts/BatteryHealthChart";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
@@ -49,7 +51,7 @@ export default async function BatteryPage({
 
   return (
     <div>
-      <PageHeader title="Battery health">
+      <PageHeader title="Battery">
         {cars.length > 1 && (
           <FilterPills
             options={cars.map((c) => ({ key: String(c.id), label: c.name }))}
@@ -58,19 +60,20 @@ export default async function BatteryPage({
           />
         )}
       </PageHeader>
+      <SectionTabs />
       {cars.length === 1 && <p className="mb-3 text-sm text-ink-2">{car.name}</p>}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Current full range" value={summary.currentKm === null ? "–" : `${Math.round(toDist(summary.currentKm) ?? 0)} ${distUnit}`} />
-        <Stat label="Peak observed" value={summary.peakKm === null ? "–" : `${Math.round(toDist(summary.peakKm) ?? 0)} ${distUnit}`} />
-        <Stat label="New-car baseline" value={summary.newKm === null ? "–" : `${Math.round(toDist(summary.newKm) ?? 0)} ${distUnit}`} />
-        <Stat label="Health" value={summary.healthPct === null ? "–" : `${Math.round(summary.healthPct)}%`} sub={summary.degradationPct === null ? undefined : `${Math.round(summary.degradationPct)}% degradation`} />
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard tone="drive" icon="gauge" label="Current full range" value={summary.currentKm === null ? "–" : `${Math.round(toDist(summary.currentKm) ?? 0)} ${distUnit}`} />
+        <StatCard tone="battery" icon="chart" label="Peak observed" value={summary.peakKm === null ? "–" : `${Math.round(toDist(summary.peakKm) ?? 0)} ${distUnit}`} />
+        <StatCard tone="battery" icon="car" label="New-car baseline" value={summary.newKm === null ? "–" : `${Math.round(toDist(summary.newKm) ?? 0)} ${distUnit}`} />
+        <StatCard tone="battery" icon="battery" label="Health" value={summary.healthPct === null ? "–" : `${Math.round(summary.healthPct)}%`} detail={summary.degradationPct === null ? undefined : `${Math.round(summary.degradationPct)}% degradation`} />
       </div>
 
       <BatteryHealthChart
         title="Rated range · full-pack"
         unit={distUnit}
-        color="var(--chart-green)"
+        color="var(--tone-battery)"
         data={trend.map((h) => ({ t: h.t, v: h.v === null ? null : toDist(h.v) }))}
         forecast={forecast.band.length > 0 && forecast.targetKm !== null ? {
           band: forecast.band.map((b) => ({ t: b.t, fit: toDistExact(b.fit), lo: toDistExact(b.lo), hi: toDistExact(b.hi) })),
@@ -194,16 +197,6 @@ function ForecastStat({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="text-xs uppercase tracking-wide text-ink-2">{label}</dt>
       <dd className="mt-0.5 font-mono">{value}</dd>
-    </div>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-      <p className="text-xs uppercase tracking-wide text-ink-2">{label}</p>
-      <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">{value}</p>
-      {sub ? <p className="mt-0.5 text-xs text-ink-2">{sub}</p> : null}
     </div>
   );
 }

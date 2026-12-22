@@ -31,7 +31,7 @@ export default function BarPanel({
         {title} <span className="text-xs text-ink-2">({unit})</span>
       </figcaption>
       <ResponsiveContainer width="100%" height={200} debounce={50}>
-        <BarChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -12 }} barCategoryGap="25%">
+        <BarChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }} barCategoryGap="25%">
           <CartesianGrid stroke={chartColor.line} vertical={false} />
           <XAxis dataKey="label" tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={{ stroke: chartColor.line }} />
           <YAxis tick={{ fill: chartColor.ink2, fontSize: 11 }} tickLine={false} axisLine={false} width={46} />

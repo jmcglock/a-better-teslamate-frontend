@@ -26,26 +26,38 @@ export const groups: NavGroup[] = [
   {
     label: "Insights",
     links: [
-      { href: "/usage", label: "Usage" },
       { href: "/stats", label: "Stats" },
-      { href: "/efficiency", label: "Efficiency" },
-      { href: "/planner", label: "Trip planner" },
       { href: "/battery", label: "Battery" },
-      { href: "/stress", label: "Stress" },
-    ],
-  },
-  {
-    label: "Software",
-    links: [
+      { href: "/usage", label: "Usage" },
+      { href: "/planner", label: "Trip planner" },
       { href: "/updates", label: "Updates" },
-      { href: "/updates/impact", label: "Update impact" },
     ],
   },
 ];
 
+/** Pages that share one menu entry, keyed by that entry's href. */
+export const tabs: Record<string, NavLink[]> = {
+  "/stats": [
+    { href: "/stats", label: "Overview" },
+    { href: "/stats/efficiency", label: "Efficiency" },
+  ],
+  "/battery": [
+    { href: "/battery", label: "Health" },
+    { href: "/battery/stress", label: "Stress" },
+  ],
+  "/updates": [
+    { href: "/updates", label: "History" },
+    { href: "/updates/impact", label: "Impact" },
+  ],
+};
+
+export function tabsFor(pathname: string): NavLink[] | null {
+  return Object.values(tabs).find((list) => list.some((tab) => tab.href === pathname)) ?? null;
+}
+
 const allHrefs = [vehicle.href, ...groups.flatMap((g) => g.links.map((l) => l.href))];
 
-/** Longest matching href wins, so /updates/impact does not also light up /updates. */
+/** Longest matching href wins, so nested menu entries do not light up their parent. */
 export function activeHref(pathname: string): string | null {
   if (pathname === "/") return "/";
   let best: string | null = null;

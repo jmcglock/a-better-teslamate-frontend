@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import StatCard from "@/components/StatCard";
 import BarPanel from "./BarPanel";
 import BatteryHealthChart from "./BatteryHealthChart";
 import { chartColor } from "./useChartColors";
@@ -53,88 +54,79 @@ export default function StatsCharts({
 
   return (
     <div className="space-y-4">
-      <div className={`grid gap-3 sm:grid-cols-2 ${projection ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-ink-2">Battery health</p>
-          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            {healthSummary.healthPct === null ? "–" : `${Math.round(healthSummary.healthPct)}%`}
-          </p>
-          <p className="mt-1 text-xs text-ink-2">
-            {healthSummary.baseline === "new"
+      <div className="stat-grid grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+        <StatCard
+          tone="battery" icon="battery" label="Battery health"
+          value={healthSummary.healthPct === null ? "–" : `${Math.round(healthSummary.healthPct)}%`}
+          detail={
+            healthSummary.baseline === "new"
               ? "of new EPA rated range"
               : healthSummary.baseline === "peak"
                 ? "of peak observed (new baseline unknown)"
-                : "–"}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-ink-2">Degradation</p>
-          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            {healthSummary.degradationPct === null ? "–" : `${Math.round(healthSummary.degradationPct)}%`}
-          </p>
-          <p className="mt-1 text-xs text-ink-2">
-            {fmtKwh(healthSummary.currentKwh)}
-            {healthSummary.newKwh !== null ? ` / ${fmtKwh(healthSummary.newKwh)} new` : ""}
-          </p>
-        </div>
+                : "–"
+          }
+        />
+        <StatCard
+          tone="battery" icon="chart" label="Degradation"
+          value={healthSummary.degradationPct === null ? "–" : `${Math.round(healthSummary.degradationPct)}%`}
+          detail={`${fmtKwh(healthSummary.currentKwh)}${healthSummary.newKwh !== null ? ` / ${fmtKwh(healthSummary.newKwh)} new` : ""}`}
+        />
         {projection && healthForecast && (
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <p className="text-xs uppercase tracking-wide text-ink-2">Years to {healthForecast.targetPct}% health</p>
-            <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-              {projection.value}
-            </p>
-            <p className="mt-1 text-xs text-ink-2">
-              {projection.detail} · <Link href="/battery" className="underline hover:text-ink">details</Link>
-            </p>
-          </div>
+          <StatCard
+            tone="battery" icon="clock" label={`Years to ${healthForecast.targetPct}% health`}
+            value={projection.value}
+            detail={<>{projection.detail} · <Link href="/battery" className="underline hover:text-ink">details</Link></>}
+          />
         )}
-        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-ink-2">Current full range</p>
-          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            {formatDistance(healthSummary.currentKm, unit, 0)}
-          </p>
-          <p className="mt-1 text-xs text-ink-2">projected at 100% SoC</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-ink-2">Charge spend ({spendLabel})</p>
-          <p className="mt-1 font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
-            {currency}{totalCost.toFixed(0)}
-          </p>
-          <p className="mt-1 text-xs text-ink-2">
-            {totalEnergy > 0 ? `${totalEnergy.toFixed(0)} kWh charged` : "no cost data"}
-          </p>
-        </div>
+        <StatCard
+          tone="drive" icon="gauge" label="Current full range"
+          value={formatDistance(healthSummary.currentKm, unit, 0)}
+          detail="projected at 100% SoC"
+        />
+        {totalCost > 0 && (
+          <StatCard
+            tone="cost" icon="coin" label={`Charge spend (${spendLabel})`}
+            value={`${currency}${totalCost.toFixed(0)}`}
+            detail={totalEnergy > 0 ? `${totalEnergy.toFixed(0)} kWh charged` : undefined}
+          />
+        )}
+        {totalCost === 0 && totalEnergy > 0 && (
+          <StatCard
+            tone="charge-ac" icon="bolt" label={`Energy charged (${spendLabel})`}
+            value={`${totalEnergy.toFixed(0)} kWh`}
+          />
+        )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="chart-grid grid gap-4 lg:grid-cols-2">
         <BarPanel
-          title="Distance driven" unit={distUnit} color={chartColor.blue}
+          title="Distance driven" unit={distUnit} color={chartColor.drive}
           data={mileage.map((m) => ({ label: m.label, v: toUnit(m.v) }))}
         />
         <BarPanel
-          title="Consumption" unit={effUnit} color={chartColor.violet}
+          title="Consumption" unit={effUnit} color={chartColor.efficiency}
           data={efficiency.map((m) => ({ label: m.label, v: Math.round(unit === "mi" ? m.v * 1.609344 : m.v) }))}
         />
         <BatteryHealthChart
-          title="Battery health · full-pack range" unit={distUnit} color={chartColor.green}
+          title="Battery health · full-pack range" unit={distUnit} color={chartColor.battery}
           data={health.map((h) => ({ t: h.t, v: h.v === null ? null : toUnit(h.v) }))}
           forecast={healthOverlay}
         />
         <BarPanel
-          title="Standby drain" unit="%/day" color={chartColor.orange}
+          title="Standby drain" unit="%/day" color={chartColor.sleep}
           data={drain.map((d) => ({ label: d.label, v: Number(d.v.toFixed(2)) }))}
           formatValue={(v) => `${v.toFixed(2)} %/day`}
         />
-        {chargeCost && chargeCost.length > 0 && (
+        {chargeCost && totalCost > 0 && (
           <BarPanel
-            title="Charge cost" unit={currency} color={chartColor.orange}
+            title="Charge cost" unit={currency} color={chartColor.cost}
             data={chargeCost.map((m) => ({ label: m.label, v: Number(m.cost.toFixed(2)) }))}
             formatValue={(v) => `${currency}${v.toFixed(0)}`}
           />
         )}
         {chargeCost && chargeCost.length > 0 && (
           <BarPanel
-            title="Energy charged" unit="kWh" color={chartColor.green}
+            title="Energy charged" unit="kWh" color={chartColor.ac}
             data={chargeCost.map((m) => ({ label: m.label, v: Number(m.energyKwh.toFixed(1)) }))}
             formatValue={(v) => `${v.toFixed(0)} kWh`}
           />

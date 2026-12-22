@@ -20,7 +20,7 @@ export default function PageHeader({
     <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`}>
       <div>
         {titleAction ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {heading}
             {titleAction}
           </div>

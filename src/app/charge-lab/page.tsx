@@ -1,3 +1,4 @@
+import StatCard from "@/components/StatCard";
 import DataUnavailable from "@/components/DataUnavailable";
 import EmptyState from "@/components/EmptyState";
 import FilterPills from "@/components/FilterPills";
@@ -14,7 +15,7 @@ import {
   selectCar,
   parseHistoryRange,
 } from "@/lib/db/range";
-import { formatCost, formatEnergy } from "@/lib/format";
+import { formatCost, formatEnergy, shortPlace } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -67,38 +68,44 @@ export default async function ChargeLabPage({
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Sessions</div>
-              <div className="text-lg font-semibold">{insights.summary.sessions}</div>
-              <div className="text-xs text-ink-2">{insights.summary.dcSessions} DC fast</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Avg peak power</div>
-              <div className="text-lg font-semibold">{insights.summary.avgPeakPowerKw === null ? "–" : `${insights.summary.avgPeakPowerKw} kW`}</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Median time to 80%</div>
-              <div className="text-lg font-semibold">{insights.summary.medianTimeTo80Min === null ? "–" : `${insights.summary.medianTimeTo80Min} min`}</div>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-              <div className="text-xs uppercase tracking-wide text-ink-2">Charging losses</div>
-              <div className="text-lg font-semibold">{insights.summary.lossPct === null ? "–" : `${insights.summary.lossPct}%`}</div>
-            </div>
+            <StatCard
+              tone="charge-ac" icon="bolt" label="Sessions"
+              value={insights.summary.sessions}
+              detail={<>{insights.summary.dcSessions} DC fast</>}
+            />
+            <StatCard
+              tone="charge-dc" icon="gauge" label="Avg peak power"
+              value={insights.summary.avgPeakPowerKw === null ? "–" : `${insights.summary.avgPeakPowerKw} kW`}
+            />
+            <StatCard
+              tone="charge-dc" icon="clock" label="Median time to 80%"
+              value={insights.summary.medianTimeTo80Min === null ? "–" : `${insights.summary.medianTimeTo80Min} min`}
+            />
+            <StatCard
+              tone="warn" icon="bolt" label="Charging losses"
+              value={insights.summary.lossPct === null ? "–" : `${insights.summary.lossPct}%`}
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <BarPanel title="DC taper by SoC" unit="kW" data={taperData} color="var(--accent)" valueDecimals={0} valueSuffix=" kW" />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <BarPanel title="DC taper by SoC" unit="kW" data={taperData} color="var(--tone-charge-dc)" valueDecimals={0} valueSuffix=" kW" />
             <div className="rounded-2xl border border-line bg-panel p-4">
               <div className="mb-2 text-sm font-medium">Site scorecard</div>
               <ul className="divide-y divide-line">
                 {insights.sites.map((site) => (
-                  <li key={site.location} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate font-medium">{site.location}</span>
-                    <span className="text-ink-2">{site.sessions} sessions</span>
-                    <span>{site.avgPeakPowerKw === null ? "–" : `${site.avgPeakPowerKw} kW`} peak</span>
-                    <span className="text-ink-2">{site.avgTimeTo80Min === null ? "–" : `${site.avgTimeTo80Min} min`} to 80%</span>
-                    <span>{formatEnergy(site.energyAddedKwh)}</span>
-                    <span className="text-ink-2">{site.lossPct === null ? "–" : `${site.lossPct}%`} loss</span>
+                  <li key={site.location} className="py-2 text-sm">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate font-medium" title={site.location}>{shortPlace(site.location)}</span>
+                      <span className="shrink-0 font-medium">{formatEnergy(site.energyAddedKwh)}</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-ink-2">
+                      {[
+                        `${site.sessions} session${site.sessions === 1 ? "" : "s"}`,
+                        site.avgPeakPowerKw === null ? null : `${site.avgPeakPowerKw} kW peak`,
+                        site.avgTimeTo80Min === null ? null : `${site.avgTimeTo80Min} min to 80%`,
+                        site.lossPct === null ? null : `${site.lossPct}% loss`,
+                      ].filter(Boolean).join(" · ")}
+                    </p>
                   </li>
                 ))}
               </ul>
