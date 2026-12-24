@@ -53,5 +53,8 @@ There is no lint script. Run `npm test` and `npm run build` before you finish.
 3. Fabrica deploys the image of the merge commit. So every push to `main` must build an
    image: do not add path filters to CD.
 
-Creating a GitHub release also publishes a version tag. Renovate merges its dependency
-pull requests automatically, without waiting for tests (`renovate.json`).
+Creating a GitHub release also publishes a version tag.
+
+Renovate auto-merges all dependency updates (`renovate.json`; squash, through a pull request),
+but only after the CI checks (tests and build) on the pull request have passed. A failing or
+missing check leaves it open. CD still does not wait for CI.
