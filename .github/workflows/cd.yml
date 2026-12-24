@@ -10,14 +10,8 @@ on:
         required: false
         default: ""
   push:
+    # Every push: Fabrica deploys the image of the merge commit.
     branches: [main]
-    paths:
-      - "src/**"
-      - "package.json"
-      - "package-lock.json"
-      - "Dockerfile"
-      - "next.config.*"
-      - ".github/workflows/cd.yml"
 
 jobs:
   build-and-push:
