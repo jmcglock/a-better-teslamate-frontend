@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import LinkPending from "./LinkPending";
-import { tabsFor } from "@/lib/nav";
+import { sectionTone, tabsFor } from "@/lib/nav";
+import { toneVar } from "@/lib/tone";
 
 /** Tabs between pages that share one menu entry. Keeps the chosen car and range. */
 export default function SectionTabs() {
   const pathname = usePathname();
   const params = useSearchParams();
   const tabs = tabsFor(pathname);
+  const tone = sectionTone(pathname);
   if (!tabs) return null;
   const kept = new URLSearchParams();
   for (const key of ["car", "range"]) {
@@ -27,8 +29,9 @@ export default function SectionTabs() {
             href={`${tab.href}${query}`}
             aria-current={on ? "page" : undefined}
             className={`pressable relative -mb-px border-b-2 py-2.5 pr-3 text-sm font-medium ${
-              on ? "border-accent text-ink" : "border-transparent text-ink-2 hover:text-ink"
+              on ? "text-ink" : "border-transparent text-ink-2 hover:text-ink"
             }`}
+            style={on ? { borderColor: tone ? toneVar(tone) : "var(--accent)" } : undefined}
           >
             {tab.label}
             <LinkPending />

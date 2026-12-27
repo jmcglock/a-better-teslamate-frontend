@@ -1,11 +1,14 @@
+import type { Tone } from "./tone";
+
 export type NavLink = { href: string; label: string };
-export type NavGroup = { label: string; links: NavLink[] };
+export type NavGroup = { label: string; tone: Tone; links: NavLink[] };
 
 export const vehicle: NavLink = { href: "/", label: "Vehicle" };
 
 export const groups: NavGroup[] = [
   {
     label: "Driving",
+    tone: "drive",
     links: [
       { href: "/drives", label: "Drives" },
       { href: "/routes", label: "Routes" },
@@ -16,6 +19,7 @@ export const groups: NavGroup[] = [
   },
   {
     label: "Charging",
+    tone: "charge-ac",
     links: [
       { href: "/charges", label: "Charges" },
       { href: "/costs", label: "Costs" },
@@ -25,6 +29,7 @@ export const groups: NavGroup[] = [
   },
   {
     label: "Insights",
+    tone: "efficiency",
     links: [
       { href: "/stats", label: "Stats" },
       { href: "/battery", label: "Battery" },
@@ -68,4 +73,11 @@ export function activeHref(pathname: string): string | null {
     }
   }
   return best;
+}
+
+/** The color of the menu section a page belongs to; null for the dashboard and unknown paths. */
+export function sectionTone(pathname: string): Tone | null {
+  const href = activeHref(pathname);
+  if (!href) return null;
+  return groups.find((g) => g.links.some((l) => l.href === href))?.tone ?? null;
 }

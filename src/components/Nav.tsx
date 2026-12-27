@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Icon, { type IconName } from "./Icon";
-import { activeHref, groups, vehicle } from "@/lib/nav";
+import { activeHref, groups, sectionTone, vehicle } from "@/lib/nav";
+import { toneVar, type Tone } from "@/lib/tone";
 
 const bottomLinks: { href: string; label: string; icon: IconName }[] = [
   { href: vehicle.href, label: vehicle.label, icon: "car" },
@@ -16,6 +17,8 @@ const bottomLinks: { href: string; label: string; icon: IconName }[] = [
 const pill = "pressable shrink-0 rounded-full px-3 py-1.5 text-sm";
 const activePill =
   "bg-accent text-white shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent)_40%,transparent)]";
+/** Active items in a section: its color as text on its tint. */
+const toneStyle = (tone: Tone) => ({ "--tone": toneVar(tone) }) as React.CSSProperties;
 const idlePill = "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink";
 
 function Chevron({ open }: { open: boolean }) {
@@ -36,6 +39,7 @@ function Chevron({ open }: { open: boolean }) {
 export default function Nav() {
   const pathname = usePathname();
   const current = activeHref(pathname);
+  const currentTone = sectionTone(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -75,6 +79,10 @@ export default function Nav() {
     };
   }, [openGroup, mobileOpen]);
 
+  const inBar = bottomLinks.some((l) => l.href === current);
+  // The More button takes the section color when the current page is in a section but not in the bar.
+  const moreTone = !inBar ? currentTone : null;
+
   return (
     <div ref={navRef} className="contents">
       <header
@@ -111,7 +119,8 @@ export default function Nav() {
                     aria-expanded={open}
                     aria-haspopup="menu"
                     onClick={() => setOpenGroup(open ? null : group.label)}
-                    className={`${pill} inline-flex items-center gap-1.5 ${groupActive ? activePill : idlePill}`}
+                    style={groupActive ? toneStyle(group.tone) : undefined}
+                    className={`${pill} inline-flex items-center gap-1.5 ${groupActive ? "tone-tint font-medium" : idlePill}`}
                   >
                     {group.label}
                     <Chevron open={open} />
@@ -129,8 +138,9 @@ export default function Nav() {
                             href={href}
                             role="menuitem"
                             aria-current={active ? "page" : undefined}
+                            style={active ? toneStyle(group.tone) : undefined}
                             className={`pressable block rounded-xl px-3 py-2 text-sm ${
-                              active ? "bg-accent text-white" : idlePill
+                              active ? "tone-tint font-medium" : idlePill
                             }`}
                           >
                             {label}
@@ -155,15 +165,18 @@ export default function Nav() {
           <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             {groups.map((group) => (
               <div key={group.label}>
-                <div className="px-3 pb-1 text-xs text-ink-2">{group.label}</div>
+                <div className="px-3 pb-1 text-xs font-medium" style={{ color: toneVar(group.tone) }}>
+                  {group.label}
+                </div>
                 {group.links.map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
                     onClick={() => setMobileOpen(false)}
                     aria-current={href === current ? "page" : undefined}
+                    style={href === current ? toneStyle(group.tone) : undefined}
                     className={`pressable flex min-h-11 items-center rounded-xl px-3 text-sm ${
-                      href === current ? "bg-accent text-white" : idlePill
+                      href === current ? "tone-tint font-medium" : idlePill
                     }`}
                   >
                     {label}
@@ -189,7 +202,10 @@ export default function Nav() {
               aria-current={href === current ? "page" : undefined}
               className={`flex h-14 flex-col items-center justify-center gap-1 text-[11px] ${on ? "font-medium text-ink" : "text-ink-2"}`}
             >
-              <span className={on ? "text-accent" : undefined}><Icon name={icon} className="h-5 w-5" /></span>
+              <span
+                className={on && !currentTone ? "text-accent" : undefined}
+                style={on && currentTone ? { color: toneVar(currentTone) } : undefined}
+              ><Icon name={icon} className="h-5 w-5" /></span>
               {label}
             </Link>
           );
@@ -199,8 +215,9 @@ export default function Nav() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           onClick={() => setMobileOpen((v) => !v)}
+          style={moreTone ? { color: toneVar(moreTone) } : undefined}
           className={`flex h-14 flex-col items-center justify-center gap-1 text-[11px] ${
-            mobileOpen || !bottomLinks.some((l) => l.href === current) ? "font-medium text-ink" : "text-ink-2"
+            moreTone ? "font-medium" : mobileOpen || !inBar ? "font-medium text-ink" : "text-ink-2"
           }`}
         >
           <Icon name={mobileOpen ? "close" : "menu"} className="h-5 w-5" />
