@@ -1,3 +1,4 @@
+import PageTitle from "@/components/PageTitle";
 import StatCard from "@/components/StatCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,9 +50,9 @@ export default async function DrivePage({ params }: { params: Promise<{ id: stri
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">
+          <PageTitle>
             {shortPlace(drive.startLabel)} → {shortPlace(drive.endLabel)}
-          </h1>
+          </PageTitle>
           <p className="font-[family-name:var(--font-mono)] text-xs text-ink-2">
             {new Date(drive.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           </p>

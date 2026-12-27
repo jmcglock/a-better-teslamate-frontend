@@ -60,6 +60,13 @@ Tags: `X.Y.Z` / `vX.Y.Z` on releases; `sha-<short>` on every main build.
 Distance, temperature, pressure and preferred range follow your TeslaMate settings.
 The layout works on phones and follows the light or dark theme.
 
+## Install as an app
+
+The dashboard can be installed from the browser menu on a phone or desktop and then opens in
+its own window. Installing, and the offline page shown when the server cannot be reached, need
+HTTPS (or `localhost`). No data is available offline: only that page is stored on the device.
+An iOS home screen icon added earlier must be removed and added again to get the new icon.
+
 ## Configuration
 
 | Env var | Purpose |

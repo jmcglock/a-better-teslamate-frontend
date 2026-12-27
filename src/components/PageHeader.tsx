@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import PageTitle from "./PageTitle";
 
 export default function PageHeader({
   title,
@@ -13,9 +14,7 @@ export default function PageHeader({
   children?: ReactNode;
   className?: string;
 }) {
-  const heading = (
-    <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">{title}</h1>
-  );
+  const heading = <PageTitle>{title}</PageTitle>;
   return (
     <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`}>
       <div>
