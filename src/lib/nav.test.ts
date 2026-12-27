@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeHref, tabsFor } from "./nav";
+import { activeHref, sectionTone, tabsFor } from "./nav";
 
 describe("activeHref", () => {
   it("matches the dashboard only on /", () => {
@@ -28,5 +28,21 @@ describe("tabsFor", () => {
   it("has none for other pages", () => {
     expect(tabsFor("/drives")).toBeNull();
     expect(tabsFor("/")).toBeNull();
+  });
+});
+
+describe("sectionTone", () => {
+  it("gives each menu section its color, also for tabbed and detail pages", () => {
+    expect(sectionTone("/drives")).toBe("drive");
+    expect(sectionTone("/drives/42")).toBe("drive");
+    expect(sectionTone("/charges")).toBe("charge-ac");
+    expect(sectionTone("/costs")).toBe("charge-ac");
+    expect(sectionTone("/battery/stress")).toBe("efficiency");
+    expect(sectionTone("/stats/efficiency")).toBe("efficiency");
+  });
+
+  it("has none for the dashboard and unknown paths", () => {
+    expect(sectionTone("/")).toBeNull();
+    expect(sectionTone("/nowhere")).toBeNull();
   });
 });

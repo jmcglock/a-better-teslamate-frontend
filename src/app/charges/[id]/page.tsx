@@ -1,4 +1,5 @@
 import Chip from "@/components/Chip";
+import PageTitle from "@/components/PageTitle";
 import StatCard from "@/components/StatCard";
 import { notFound } from "next/navigation";
 import DataUnavailable from "@/components/DataUnavailable";
@@ -37,7 +38,7 @@ export default async function ChargePage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-[family-name:var(--font-cond)] text-2xl font-semibold tracking-tight">Charge at {shortPlace(charge.location)}</h1>
+        <PageTitle>Charge at {shortPlace(charge.location)}</PageTitle>
         <p className="mt-1 flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs text-ink-2">
           {new Date(charge.startDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           {charge.chargeKind && <Chip tone={chargeTone}>{charge.chargeKind}</Chip>}
