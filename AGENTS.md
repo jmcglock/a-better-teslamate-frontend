@@ -47,6 +47,8 @@ There is no lint script. Run `npm test` and `npm run build` before you finish.
 
 ## How a merged change reaches users
 
+The full description is in [docs/fabrica.md](docs/fabrica.md).
+
 1. A push to `main` starts two independent workflows. CI (`ci.yml`) runs the tests and build.
 2. CD (`cd.yml`) builds a `linux/amd64` image and pushes it to GHCR as `sha-<short>`.
    It does not wait for CI and runs no tests.
