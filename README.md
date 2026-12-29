@@ -117,6 +117,8 @@ cluster secrets or an external secret store — never in git.
 
 ## CI / CD
 
+See [docs/fabrica.md](docs/fabrica.md) for how changes are checked, built and deployed.
+
 | Workflow | Trigger | What it does |
 |---|---|---|
 | CI | PR to `main` + push to `main` | `npm test` + `npm run build` |
