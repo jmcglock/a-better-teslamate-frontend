@@ -8,10 +8,10 @@ TeslaMate itself is untouched.
 
 ## Quick start (Docker)
 
-Prefer a **release tag** (semver). Every main build also gets an immutable `sha-<short>` tag. No floating `latest`.
+Pick an image tag first (see [Image tags](#image-tags)) and pin it.
 
 ```bash
-# <tag> is a release version or sha-<short>, from Packages / Actions
+# replace <tag>, e.g. with the newest sha-<first 7> (see Image tags)
 IMG='ghcr.io/jmcglock/a-better-teslamate-frontend:<tag>'
 
 docker pull "$IMG"
@@ -28,8 +28,19 @@ cp .env.example .env   # edit URLs / passwords + IMAGE_TAG
 docker compose up -d
 ```
 
-Image: `ghcr.io/jmcglock/a-better-teslamate-frontend`  
-Tags: `X.Y.Z` / `vX.Y.Z` on releases; `sha-<short>` on every main build.
+### Image tags
+
+Image: `ghcr.io/jmcglock/a-better-teslamate-frontend`
+
+- `sha-<first 7>`: published for every push to `main`, named after the first 7 characters of
+  its newest commit. This is how to get the current code.
+- `X.Y.Z` and `vX.Y.Z`: published only when a GitHub release is published. Releases are
+  occasional, so the newest version can be far behind `main`.
+- `latest`: moves only with a stable (not pre-release) GitHub release, so it can be just as
+  far behind. Do not rely on it.
+
+Find the newest tags on the [package page](https://github.com/jmcglock/a-better-teslamate-frontend/pkgs/container/a-better-teslamate-frontend); versioned releases are listed under
+[Releases](https://github.com/jmcglock/a-better-teslamate-frontend/releases).
 
 ## Features
 
@@ -122,7 +133,7 @@ See [docs/fabrica.md](docs/fabrica.md) for how changes are checked, built and de
 | Workflow | Trigger | What it does |
 |---|---|---|
 | CI | PR to `main` + push to `main` | `npm test` + `npm run build` |
-| CD | every push to `main`, release, or manual | build/push `sha-<short>` image to GHCR |
+| CD | every push to `main`, release, or manual | build/push the image to GHCR ([tags](#image-tags)) |
 
 CD authenticates with the job’s `GITHUB_TOKEN` only (`packages: write`). No long-lived
 registry passwords are stored in the repo.

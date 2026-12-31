@@ -50,12 +50,15 @@ There is no lint script. Run `npm test` and `npm run build` before you finish.
 The full description is in [docs/fabrica.md](docs/fabrica.md).
 
 1. A push to `main` starts two independent workflows. CI (`ci.yml`) runs the tests and build.
-2. CD (`cd.yml`) builds a `linux/amd64` image and pushes it to GHCR as `sha-<short>`.
+2. CD (`cd.yml`) builds a `linux/amd64` image and pushes it to GHCR as `sha-<first 7>`.
    It does not wait for CI and runs no tests.
-3. Fabrica deploys the image of the merge commit. So every push to `main` must build an
-   image: do not add path filters to CD.
+3. A change goes through a Fabrica ticket, and Fabrica merges it to `main`. Fabrica then
+   changes the image pins in the `personal` repo to the merge commit's `sha-<first 7>` tag,
+   and Argo CD rolls it out. So every push to `main` must build an image: do not add path
+   filters to CD.
 
-Creating a GitHub release also publishes a version tag.
+Do not tag, create a GitHub release or change a pin by hand to deploy. The owner may still
+publish a GitHub release to give outside users a versioned image.
 
 Renovate auto-merges all dependency updates (`renovate.json`; squash, through a pull request),
 but only after the CI checks (tests and build) on the pull request have passed. A failing or

@@ -38,8 +38,8 @@ spec:
         fsGroup: 1000
       containers:
         - name: teslamate-frontend
-          # Pin release or sha tag from GHCR (immutable).
-          image: ghcr.io/jmcglock/a-better-teslamate-frontend:1.5.12
+          # Replace <tag> with sha-<first 7> or a release version (README, "Image tags").
+          image: ghcr.io/jmcglock/a-better-teslamate-frontend:<tag>
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
