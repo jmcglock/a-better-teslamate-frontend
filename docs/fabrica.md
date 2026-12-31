@@ -28,6 +28,8 @@ A push to `main` starts two independent workflows:
 image, so run the checks before a change is merged.
 
 CD also runs when a GitHub release is created, and it can be started manually.
+A release saved as a draft first does not start CD when it is published later, so publish it
+directly to get its image.
 
 ## Images and tags
 
@@ -35,14 +37,27 @@ The image is `ghcr.io/jmcglock/a-better-teslamate-frontend`.
 
 | Tag | Published by |
 |---|---|
-| `sha-<short>` | every CD run, including every push to `main` |
+| `sha-<first 7>` | every CD run, including every push to `main` |
 | `X.Y.Z` and `vX.Y.Z` | a GitHub release tagged `vX.Y.Z` |
+| `latest` | a GitHub release whose version has no pre-release suffix |
 | the value of the optional `tag` input | a manual CD run |
 
 ## Deployment
 
-Fabrica deploys the image of the merge commit. Every push to `main` must therefore build an
-image: **CD must have no path filters**, not even for changes that only touch documentation.
+The homelab deploy goes like this:
+
+1. A change goes through a Fabrica ticket.
+2. Fabrica merges it to `main`.
+3. CD pushes the `sha-<first 7>` image of that commit.
+4. Fabrica changes the image pins in the `personal` repo to that tag.
+5. Argo CD rolls it out.
+
+Nobody tags, creates a GitHub release or changes a pin by hand for this. Old releases and
+tags stay as history. The owner may still publish a GitHub release to give outside users a
+versioned image.
+
+Every push to `main` must build an image: **CD must have no path filters**, not even for
+changes that only touch documentation.
 
 `deploy/kubernetes.yaml` holds example manifests with placeholders.
 

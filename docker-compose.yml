@@ -3,8 +3,8 @@
 
 services:
   teslamate-frontend:
-    # Pin release or sha tag from GHCR (no floating latest).
-    image: ghcr.io/jmcglock/a-better-teslamate-frontend:${IMAGE_TAG:?set IMAGE_TAG e.g. 1.5.12}
+    # Pin a sha-<first 7> or release version tag from GHCR (README, "Image tags").
+    image: ghcr.io/jmcglock/a-better-teslamate-frontend:${IMAGE_TAG:?set IMAGE_TAG to sha-<first 7> or a release version}
     # Or build locally:
     # build: .
     ports:
