@@ -36,8 +36,8 @@ Image: `ghcr.io/jmcglock/a-better-teslamate-frontend`
   its newest commit. This is how to get the current code.
 - `X.Y.Z` and `vX.Y.Z`: published only when a GitHub release is published. Releases are
   occasional, so the newest version can be far behind `main`.
-- `latest`: moves only with a stable (not pre-release) GitHub release, so it can be just as
-  far behind. Do not rely on it.
+- `latest`: moves only with a GitHub release whose version has no pre-release suffix, so it
+  can be just as far behind. Do not rely on it.
 
 Find the newest tags on the [package page](https://github.com/jmcglock/a-better-teslamate-frontend/pkgs/container/a-better-teslamate-frontend); versioned releases are listed under
 [Releases](https://github.com/jmcglock/a-better-teslamate-frontend/releases).
@@ -119,9 +119,12 @@ docker build -t teslamate-frontend .
 Example manifests (placeholder secret only): [`deploy/kubernetes.yaml`](deploy/kubernetes.yaml).
 
 ```bash
-# edit DATABASE_URL in the Secret, then:
+# edit DATABASE_URL in the Secret and replace <tag> in the image line (see Image tags), then:
 kubectl apply -f deploy/kubernetes.yaml
 ```
+
+The `<tag>` placeholder is not a valid image reference, so the pod cannot start until you
+replace it with a tag from [Image tags](#image-tags).
 
 Public GHCR images need **no** `imagePullSecrets`. Keep real DB/MQTT credentials in
 cluster secrets or an external secret store — never in git.
@@ -129,6 +132,11 @@ cluster secrets or an external secret store — never in git.
 ## CI / CD
 
 See [docs/fabrica.md](docs/fabrica.md) for how changes are checked, built and deployed.
+
+The homelab deploy starts with a Fabrica ticket. Fabrica merges the change to `main`, CD
+pushes the `sha-<first 7>` image of that commit, Fabrica changes the pins in the `personal`
+repo to that tag, and Argo CD rolls it out. Nobody tags, creates a GitHub release or changes
+a pin by hand for this.
 
 | Workflow | Trigger | What it does |
 |---|---|---|

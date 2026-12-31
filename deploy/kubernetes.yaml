@@ -1,4 +1,4 @@
-# Example Kubernetes manifests. Replace secret values before apply.
+# Example Kubernetes manifests. Replace secret values and the image <tag> before apply.
 # Image is public on GHCR after package visibility is set — no imagePullSecrets needed.
 ---
 apiVersion: v1

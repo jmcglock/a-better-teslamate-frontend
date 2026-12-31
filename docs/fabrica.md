@@ -39,7 +39,7 @@ The image is `ghcr.io/jmcglock/a-better-teslamate-frontend`.
 |---|---|
 | `sha-<first 7>` | every CD run, including every push to `main` |
 | `X.Y.Z` and `vX.Y.Z` | a GitHub release tagged `vX.Y.Z` |
-| `latest` | a stable (not pre-release) GitHub release |
+| `latest` | a GitHub release whose version has no pre-release suffix |
 | the value of the optional `tag` input | a manual CD run |
 
 ## Deployment
