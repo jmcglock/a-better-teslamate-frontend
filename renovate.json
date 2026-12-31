@@ -4,11 +4,13 @@
     "config:recommended",
     "docker:enableMajor",
     ":automergeAll",
-    ":semanticCommits"
+    ":semanticCommits",
+    "security:minimumReleaseAgeNpm"
   ],
   "automergeType": "pr",
   "automergeStrategy": "squash",
   "platformAutomerge": false,
+  "minimumReleaseAgePackageManagerSync": true,
   "lockFileMaintenance": {
     "enabled": true
   }
