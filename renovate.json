@@ -8,5 +8,8 @@
   ],
   "automergeType": "pr",
   "automergeStrategy": "squash",
-  "platformAutomerge": false
+  "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "enabled": true
+  }
 }
