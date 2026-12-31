@@ -66,6 +66,9 @@ Renovate auto-merges all dependency updates, including major ones (`renovate.jso
 through a pull request), but only after the CI checks (tests and build) on the pull request
 have passed. A failing or missing check leaves the pull request open.
 
+It proposes an npm release only once it is 3 days old, except for security updates. A weekly
+pull request refreshes the whole lockfile, with the same 3 days for every package.
+
 The merge is a push to `main` like any other, so it builds an image too. CD still does not
 wait for CI.
 
